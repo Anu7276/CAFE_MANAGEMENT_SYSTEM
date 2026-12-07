@@ -6,7 +6,19 @@ const isDev = process.env.NODE_ENV !== 'production';
 const logger = pino({
   level: process.env.LOG_LEVEL || (isDev ? 'debug' : 'info'),
   redact: {
-    paths: ['req.headers.authorization', 'req.headers.cookie', 'body.password', 'body.razorpaySignature'],
+    paths: [
+      'req.headers.authorization',
+      'req.headers.cookie',
+      'res.headers["set-cookie"]',
+      'body.password',
+      'body.razorpaySignature',
+      'body.orderToken',
+      'body.refreshToken',
+      '*.password',
+      '*.token',
+      '*.refreshToken',
+      '*.secret'
+    ],
     censor: '[REDACTED]'
   },
   ...(isDev && {

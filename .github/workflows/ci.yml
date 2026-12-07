@@ -8,11 +8,11 @@ on:
 
 jobs:
   test-and-build:
-    name: Build & Test (Node ${{ matrix.node-version }})
+    name: Build, Lint & Test (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [ 18.x, 20.x ]
+        node-version: [ 20.x ]
 
     steps:
       - name: Checkout Code
@@ -28,23 +28,61 @@ jobs:
             client/package-lock.json
 
       - name: Install Server Dependencies
-        run: npm ci --prefix server
+        run: npm ci --prefix server --legacy-peer-deps
 
       - name: Install Client Dependencies
         run: npm ci --prefix client
 
+      - name: Secret & Credential Scan
+        run: node scripts/scan-secrets.js
+
       - name: Validate Documentation Mermaid Diagrams
         run: node scripts/check-mermaid.js
+
+      - name: Validate i18n Keys & WCAG AA Contrast
+        run: node scripts/check-i18n-and-contrast.js
 
       - name: Run Client Vite Production Build
         run: npm run build --prefix client
 
-      - name: Run Complete Automated Test Suite (Phases 1-5)
+      - name: Check Client Bundle-Size Budget
+        run: node scripts/check-bundle-budget.js
+
+      - name: Run Complete Automated Test Suite
         run: npm test --prefix server
         env:
           NODE_ENV: test
-          JWT_SECRET: ci_test_secret_key_emerald_2026
-          TABLE_TOKEN_SECRET: ci_table_secret_token_2026
+          JWT_SECRET: ci_test_secret_key_emerald_2026_long_enough
+          TABLE_SIGNING_SECRET: ci_table_secret_token_2026_long_enough
+
+  e2e-playwright:
+    name: Playwright E2E & Accessibility
+    runs-on: ubuntu-latest
+    needs: test-and-build
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+
+      - name: Install Dependencies
+        run: |
+          npm ci --prefix server --legacy-peer-deps
+          npm ci --prefix client
+          npx playwright install chromium
+
+      - name: Build Client
+        run: npm run build --prefix client
+
+      - name: Run Playwright E2E Suite
+        run: npx playwright test
+        env:
+          NODE_ENV: test
+          JWT_SECRET: ci_test_secret_key_emerald_2026_long_enough
+          TABLE_SIGNING_SECRET: ci_table_secret_token_2026_long_enough
 
   docker-build:
     name: Dockerfile Build Verification
@@ -72,3 +110,33 @@ jobs:
           file: ./client/Dockerfile
           push: false
           tags: cafe-emerald-client:latest
+
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: [test-and-build, docker-build]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: staging
+    steps:
+      - name: Trigger Staging Deploy Hook
+        run: |
+          if [ -n "${{ secrets.RENDER_STAGING_DEPLOY_HOOK }}" ]; then
+            curl -fsS -X POST "${{ secrets.RENDER_STAGING_DEPLOY_HOOK }}"
+          else
+            echo "RENDER_STAGING_DEPLOY_HOOK not set; skipping automatic staging trigger."
+          fi
+
+  deploy-production:
+    name: Deploy to Production (Manual Approval)
+    runs-on: ubuntu-latest
+    needs: [deploy-staging, e2e-playwright]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment: production
+    steps:
+      - name: Trigger Production Deploy Hook
+        run: |
+          if [ -n "${{ secrets.RENDER_PROD_DEPLOY_HOOK }}" ]; then
+            curl -fsS -X POST "${{ secrets.RENDER_PROD_DEPLOY_HOOK }}"
+          else
+            echo "RENDER_PROD_DEPLOY_HOOK not set; manual deploy required."
+          fi
