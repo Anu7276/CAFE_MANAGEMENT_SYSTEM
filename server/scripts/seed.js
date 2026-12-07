@@ -19,7 +19,6 @@ const COMMON_PASSWORDS = new Set([
   'welcome12345',
   'cafeemerald1',
   'devadmin@emerald2026',
-  'adminpassword123',
   'password@123',
   'changeme1234'
 ]);

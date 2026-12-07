@@ -10,11 +10,15 @@ dist_pilot/
 
 # Local Environment files (keep .env.example)
 server/.env
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+client/.env
+.env*
+!.env.example
+!server/.env.example
+!client/.env.example
+
+# Demo & Runtime Uploads
+cafe-app/data/
+server/public/uploads/
 
 # Logs
 npm-debug.log*

@@ -1,6 +1,8 @@
 # ☕ Café Emerald — Enterprise MERN QR Table Ordering & Kitchen KDS
 
-> **Production-Grade, Contactless QR Table Ordering & Real-Time Kitchen Display System (KDS)** built with React 18 (Vite), Tailwind CSS, Framer Motion, Node.js, Express, MongoDB/Mongoose, Socket.io, Redis Adapter, and Razorpay UPI.
+> **Production-Grade, Contactless QR Table Ordering & Real-Time Kitchen Display System (KDS)** built with React 18 (Vite), Tailwind CSS, GSAP + Lenis, Node.js, Express, MongoDB/Mongoose, Socket.io, Redis Adapter, and Razorpay UPI.
+>
+> **Note on `cafe-app/server.js`:** `cafe-app/` is a **demo-only** JSON prototype server and is frozen. The production backend is `server/` and `client/` communicates exclusively with `server/`.
 
 ---
 

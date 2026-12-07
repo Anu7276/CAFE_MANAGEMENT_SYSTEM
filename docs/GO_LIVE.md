@@ -21,7 +21,7 @@ This guide explains how to transition **Café Emerald** from Razorpay Test Mode 
 2. Toggle the top-left environment switch from **Test Mode** to **Live Mode**.
 3. Navigate to **Account & Settings → API Keys → Generate Live Key**.
 4. Copy:
-   - **Key ID** (`rzp_live_xxxxxxxxxxxxxx`)
+   - **Key ID** (`rzp_live_<your_key_id>`)
    - **Key Secret** (shown once; store in your password manager)
 
 ---
