@@ -18,4 +18,38 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+let refreshPromise = null;
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const original = error.config;
+    if (
+      error.response?.status === 401 &&
+      !original._retry &&
+      !original.url?.includes('/auth/login') &&
+      !original.url?.includes('/auth/refresh')
+    ) {
+      original._retry = true;
+      try {
+        if (!refreshPromise) {
+          refreshPromise = api.post('/auth/refresh').finally(() => {
+            refreshPromise = null;
+          });
+        }
+        const refreshRes = await refreshPromise;
+        const newToken = refreshRes.data?.token;
+        if (newToken) {
+          localStorage.setItem('emerald_token', newToken);
+          original.headers.Authorization = `Bearer ${newToken}`;
+        }
+        return api(original);
+      } catch {
+        localStorage.removeItem('emerald_token');
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default api;

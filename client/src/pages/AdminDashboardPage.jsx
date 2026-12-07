@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSocketState } from '../context/SocketContext';
 import { playOrderChime, unlockAudio } from '../utils/audioChime';
 import api from '../api/client';
+import AdminCharts from '../components/AdminCharts';
 import {
   Clock,
   CheckCircle2,
@@ -27,16 +28,19 @@ import {
   Volume2,
   VolumeX,
   Wifi,
-  WifiOff
+  WifiOff,
+  RotateCcw,
+  FileText
 } from 'lucide-react';
 
 const TABS = [
-  { id: 'kds', label: 'Kitchen KDS', icon: UtensilsCrossed },
-  { id: 'menu', label: 'Menu Items', icon: ShoppingBag },
-  { id: 'tables', label: 'Tables & QR', icon: QrCode },
-  { id: 'reports', label: 'Sales Reports', icon: BarChart3 },
-  { id: 'staff', label: 'Staff Accounts', icon: Users },
-  { id: 'settings', label: 'Store Controls', icon: SettingsIcon }
+  { id: 'kds', label: 'Kitchen KDS', icon: UtensilsCrossed, roles: ['owner', 'manager', 'kitchen', 'cashier', 'staff', 'admin'] },
+  { id: 'menu', label: 'Menu Items', icon: ShoppingBag, roles: ['owner', 'manager', 'staff', 'admin'] },
+  { id: 'tables', label: 'Tables & QR', icon: QrCode, roles: ['owner', 'manager', 'cashier', 'staff', 'admin'] },
+  { id: 'reports', label: 'Sales Reports', icon: BarChart3, roles: ['owner', 'manager', 'admin'] },
+  { id: 'staff', label: 'Staff Accounts', icon: Users, roles: ['owner', 'admin'] },
+  { id: 'audit', label: 'Audit Logs', icon: FileText, roles: ['owner', 'admin'] },
+  { id: 'settings', label: 'Store Controls', icon: SettingsIcon, roles: ['owner', 'manager', 'staff', 'admin'] }
 ];
 
 export default function AdminDashboardPage() {
@@ -85,6 +89,17 @@ export default function AdminDashboardPage() {
 
   // Reports state
   const [reports, setReports] = useState(null);
+  const [reportStartDate, setReportStartDate] = useState('');
+  const [reportEndDate, setReportEndDate] = useState('');
+
+  // Audit logs state
+  const [auditLogs, setAuditLogs] = useState([]);
+
+  // Refund modal state
+  const [refundModalOrder, setRefundModalOrder] = useState(null);
+  const [refundAmount, setRefundAmount] = useState('');
+  const [refundReason, setRefundReason] = useState('Customer requested refund');
+  const [refundLoading, setRefundLoading] = useState(false);
 
   // Staff state
   const [staffList, setStaffList] = useState([]);
@@ -125,6 +140,7 @@ export default function AdminDashboardPage() {
     if (activeTab === 'tables') fetchTables();
     if (activeTab === 'reports') fetchReports();
     if (activeTab === 'staff') fetchStaff();
+    if (activeTab === 'audit') fetchAuditLogs();
     if (activeTab === 'settings') fetchSettings();
   }, [currentUser, activeTab]);
 
@@ -143,6 +159,10 @@ export default function AdminDashboardPage() {
       setOrders((prev) => prev.map((o) => (o._id === updatedOrder._id ? updatedOrder : o)));
     });
 
+    socket.on('order:refunded', (refundedOrder) => {
+      setOrders((prev) => prev.map((o) => (o._id === refundedOrder._id ? refundedOrder : o)));
+    });
+
     socket.on('settings:updated', (updatedSettings) => {
       setSettings(updatedSettings);
     });
@@ -150,6 +170,7 @@ export default function AdminDashboardPage() {
     return () => {
       socket.off('order:created');
       socket.off('order:updated');
+      socket.off('order:refunded');
       socket.off('settings:updated');
     };
   }, [socket, currentUser, soundEnabled]);
@@ -166,13 +187,12 @@ export default function AdminDashboardPage() {
     return unsubscribe;
   }, [onReconnect, currentUser, activeTab]);
 
-  // 5. Polling fallback when WebSocket disconnected
+  // 5. Polling fallback when WebSocket disconnected (every 15s)
   useEffect(() => {
     if (isConnected || !currentUser) return;
-    console.log('[KDS] WebSocket disconnected: activating 8s polling fallback');
     const interval = setInterval(() => {
       fetchOrders();
-    }, 8000);
+    }, 15000);
     return () => clearInterval(interval);
   }, [isConnected, currentUser]);
 
@@ -233,10 +253,43 @@ export default function AdminDashboardPage() {
 
   const fetchReports = async () => {
     try {
-      const res = await api.get('/reports/summary');
+      const params = {};
+      if (reportStartDate) params.startDate = reportStartDate;
+      if (reportEndDate) params.endDate = reportEndDate;
+      const res = await api.get('/reports/summary', { params });
       setReports(res.data.data);
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const fetchAuditLogs = async () => {
+    try {
+      const res = await api.get('/settings/audit-logs', { params: { limit: 100 } });
+      setAuditLogs(res.data.data || []);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleConfirmRefund = async (e) => {
+    e.preventDefault();
+    if (!refundModalOrder || refundLoading) return;
+    setRefundLoading(true);
+    try {
+      const amt = Number(refundAmount);
+      const res = await api.post(`/orders/${refundModalOrder._id}/refund`, {
+        amount: amt,
+        reason: refundReason
+      });
+      if (res.data.success) {
+        setOrders((prev) => prev.map((o) => (o._id === refundModalOrder._id ? res.data.data.order : o)));
+        setRefundModalOrder(null);
+      }
+    } catch (err) {
+      alert(err.response?.data?.message || 'Refund failed');
+    } finally {
+      setRefundLoading(false);
     }
   };
 
@@ -572,12 +625,7 @@ export default function AdminDashboardPage() {
 
       {/* Navigation Sub-header Tabs */}
       <div className="bg-[#0b241a] border-b border-white/10 px-6 overflow-x-auto flex gap-1">
-        {TABS.filter((tab) => {
-          if (tab.id === 'staff' || tab.id === 'reports') {
-            return currentUser?.role === 'owner' || currentUser?.role === 'admin';
-          }
-          return true;
-        }).map((tab) => {
+        {TABS.filter((tab) => !tab.roles || tab.roles.includes(currentUser?.role || 'staff')).map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           return (
@@ -703,18 +751,43 @@ export default function AdminDashboardPage() {
                         </button>
                         <button
                           onClick={() => window.open(`/api/orders/${order._id}/print/kot`, '_blank')}
-                          className="flex-1 py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/80 hover:text-white text-[10px] font-semibold flex items-center justify-center gap-1 transition"
+                          className="flex-1 min-h-[40px] py-1 rounded-lg bg-white/5 hover:bg-white/15 text-white/80 hover:text-white text-[11px] font-semibold flex items-center justify-center gap-1 transition"
                         >
                           <Printer className="w-3 h-3" /> KOT
                         </button>
+                        {order.paymentStatus === 'paid' &&
+                          ['owner', 'manager', 'admin'].includes(currentUser?.role) &&
+                          Number(order.refundedAmount || 0) < Number(order.total || 0) && (
+                            <button
+                              onClick={() => {
+                                const rem = Math.max(0, Number(order.total) - Number(order.refundedAmount || 0));
+                                setRefundAmount(String(rem));
+                                setRefundReason('Customer requested refund');
+                                setRefundModalOrder(order);
+                              }}
+                              className="flex-1 min-h-[40px] py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 text-[11px] font-bold flex items-center justify-center gap-1 transition"
+                            >
+                              <RotateCcw className="w-3 h-3" /> Refund
+                            </button>
+                          )}
                       </div>
+
+                      {/* Refund Status Indicator */}
+                      {(order.refunds || []).length > 0 && (
+                        <div className="mb-3 px-2 py-1.5 rounded-lg bg-amber-500/10 border border-amber-400/20 text-[10px] text-amber-200 flex items-center justify-between">
+                          <span>Refunded: ₹{order.refundedAmount || 0} ({order.refundStatus})</span>
+                          <span className="uppercase font-bold">
+                            {order.refunds[order.refunds.length - 1]?.status || 'processed'}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
-                    <div className="pt-3 border-t border-white/10 flex items-center gap-1.5">
+                    <div className="pt-3 border-t border-white/10 flex items-center gap-2">
                       {order.status === 'new' && (
                         <button
                           onClick={() => updateOrderStatus(order._id, 'preparing')}
-                          className="flex-1 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-xs font-bold transition"
+                          className="flex-1 min-h-[48px] py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-sm font-extrabold transition active:scale-95"
                         >
                           Start Preparing
                         </button>
@@ -722,7 +795,7 @@ export default function AdminDashboardPage() {
                       {order.status === 'preparing' && (
                         <button
                           onClick={() => updateOrderStatus(order._id, 'ready')}
-                          className="flex-1 py-2 rounded-xl bg-mintGreen hover:bg-[#88e7bd] text-[#071a12] text-xs font-bold transition"
+                          className="flex-1 min-h-[48px] py-2 rounded-xl bg-mintGreen hover:bg-[#88e7bd] text-[#071a12] text-sm font-extrabold transition active:scale-95"
                         >
                           Mark Ready
                         </button>
@@ -730,18 +803,21 @@ export default function AdminDashboardPage() {
                       {order.status === 'ready' && (
                         <button
                           onClick={() => updateOrderStatus(order._id, 'served')}
-                          className="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
+                          className="flex-1 min-h-[48px] py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold transition active:scale-95"
                         >
                           Mark Served
                         </button>
                       )}
-                      <button
-                        onClick={() => updateOrderStatus(order._id, 'rejected')}
-                        className="px-2.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/30 text-coralRed text-xs font-bold transition"
-                        title="Reject Order"
-                      >
-                        ✕
-                      </button>
+                      {['new', 'preparing'].includes(order.status) && (
+                        <button
+                          onClick={() => updateOrderStatus(order._id, 'rejected')}
+                          className="min-w-[48px] min-h-[48px] px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/30 text-coralRed text-sm font-extrabold transition"
+                          title="Reject Order"
+                          aria-label="Reject Order"
+                        >
+                          ✕
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -998,6 +1074,15 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
+            <AdminCharts
+              reports={reports}
+              startDate={reportStartDate}
+              endDate={reportEndDate}
+              onStartDateChange={setReportStartDate}
+              onEndDateChange={setReportEndDate}
+              onApplyFilter={fetchReports}
+            />
+
             {/* Top Items Table */}
             <div className="bg-[#0b241a] border border-white/10 rounded-3xl p-6">
               <h3 className="text-base font-bold text-white mb-4">Top 10 Selling Menu Items</h3>
@@ -1098,6 +1183,42 @@ export default function AdminDashboardPage() {
                           </button>
                         )}
                       </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {/* 5b. AUDIT LOGS TAB (Owner Only) */}
+        {activeTab === 'audit' && (
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-xl font-extrabold tracking-tight">Security & Financial Audit Logs</h2>
+              <p className="text-xs text-white/60">Immutable trail of every payment, refund, menu, and settings action</p>
+            </div>
+            <div className="bg-[#0b241a] rounded-3xl border border-white/10 overflow-x-auto shadow-xl">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-white/5 border-b border-white/10 uppercase tracking-wider text-white/50 text-[10px]">
+                  <tr>
+                    <th className="p-4">Timestamp (IST)</th>
+                    <th className="p-4">Actor</th>
+                    <th className="p-4">Role</th>
+                    <th className="p-4">Action</th>
+                    <th className="p-4">Entity</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5 text-white/80">
+                  {auditLogs.map((log, i) => (
+                    <tr key={log._id || i} className="hover:bg-white/[0.02]">
+                      <td className="p-4 whitespace-nowrap text-white/60">
+                        {new Date(log.createdAt || log.timestamp).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+                      </td>
+                      <td className="p-4 font-semibold text-white">{log.userEmail || 'system'}</td>
+                      <td className="p-4 uppercase text-[10px] font-bold text-mintGreen">{log.userRole || 'system'}</td>
+                      <td className="p-4 font-mono text-[11px]">{log.action}</td>
+                      <td className="p-4 text-white/60">{log.entity} ({log.entityId || '-'})</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1434,7 +1555,7 @@ export default function AdminDashboardPage() {
                 <input
                   type="password"
                   required
-                  minLength={6}
+                  minLength={8}
                   value={newStaffForm.password}
                   onChange={(e) => setNewStaffForm({ ...newStaffForm, password: e.target.value })}
                   className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-mintGreen"
@@ -1448,7 +1569,10 @@ export default function AdminDashboardPage() {
                   onChange={(e) => setNewStaffForm({ ...newStaffForm, role: e.target.value })}
                   className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white outline-none focus:border-mintGreen"
                 >
-                  <option value="staff">Staff (Kitchen / Floor)</option>
+                  <option value="kitchen">Kitchen (KDS Statuses Only)</option>
+                  <option value="cashier">Cashier (Payments & Orders)</option>
+                  <option value="manager">Manager (Menu, Reports & Limited Refunds)</option>
+                  <option value="staff">Floor Staff (General)</option>
                   <option value="owner">Co-Owner (Full Admin)</option>
                 </select>
               </div>
@@ -1466,6 +1590,60 @@ export default function AdminDashboardPage() {
                   className="px-5 py-2 rounded-xl bg-mintGreen text-[#071a12] font-bold"
                 >
                   Create Account
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Refund Confirmation */}
+      {refundModalOrder && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-[#0b241a] border border-white/15 rounded-3xl p-6 w-full max-w-[420px] shadow-2xl">
+            <h3 className="text-lg font-extrabold text-white mb-1">Issue Refund · Order #{refundModalOrder.orderNumber}</h3>
+            <p className="text-xs text-white/60 mb-4">
+              Paid Total: ₹{refundModalOrder.total} · Already Refunded: ₹{refundModalOrder.refundedAmount || 0}
+            </p>
+            <form onSubmit={handleConfirmRefund} className="space-y-3 text-xs">
+              <div>
+                <label className="block text-[11px] font-bold text-white/60 uppercase mb-1">Refund Amount (INR)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="1"
+                  max={Math.max(1, Number(refundModalOrder.total) - Number(refundModalOrder.refundedAmount || 0))}
+                  required
+                  value={refundAmount}
+                  onChange={(e) => setRefundAmount(e.target.value)}
+                  className="w-full h-11 bg-black/40 border border-white/15 rounded-xl px-3 text-white outline-none focus:border-mintGreen"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-white/60 uppercase mb-1">Reason</label>
+                <input
+                  type="text"
+                  required
+                  maxLength={300}
+                  value={refundReason}
+                  onChange={(e) => setRefundReason(e.target.value)}
+                  className="w-full h-11 bg-black/40 border border-white/15 rounded-xl px-3 text-white outline-none focus:border-mintGreen"
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setRefundModalOrder(null)}
+                  className="px-4 h-11 rounded-xl bg-white/10 text-white font-bold"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={refundLoading}
+                  className="px-5 h-11 rounded-xl bg-amber-400 text-[#071a12] font-extrabold disabled:opacity-50"
+                >
+                  {refundLoading ? 'Processing...' : 'Confirm Refund'}
                 </button>
               </div>
             </form>
