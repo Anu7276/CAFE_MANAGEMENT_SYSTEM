@@ -200,6 +200,9 @@ class User {
   }
 
   static async comparePassword(candidate, hash) {
+    if (!candidate || !hash || typeof hash !== 'string') {
+      return false;
+    }
     return await bcrypt.compare(candidate, hash);
   }
 }
