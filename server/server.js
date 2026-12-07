@@ -24,6 +24,7 @@ const { apiLimiter, getSharedRedisClient } = require('./middleware/rateLimiter')
 const { getJwtSecret, STAFF_ROLES } = require('./middleware/auth');
 const Order = require('./models/Order');
 const mongoose = require('mongoose');
+const { startReconciliationJob } = require('./jobs/reconcilePayments');
 
 // Route Imports
 const authRoutes = require('./routes/authRoutes');
@@ -311,10 +312,12 @@ io.on('connection', (socket) => {
 });
 
 const PORT = process.env.PORT || 5000;
+let reconcileTimer = null;
 if (require.main === module) {
+  reconcileTimer = startReconciliationJob(io, 5 * 60 * 1000);
   server.listen(PORT, () => {
     console.log(`\n=================================================`);
-    console.log(`  ☕ Café Emerald MERN Server (Secured P0)`);
+    console.log(`  ☕ Café Emerald MERN Server (Production Ready)`);
     console.log(`  🌐 Server running on: http://localhost:${PORT}`);
     console.log(`  📡 WebSocket Socket.io with Room Auth enabled`);
     console.log(`  🛡️ Rate Limiting, Mongo Sanitize, Helmet active`);
@@ -325,6 +328,7 @@ if (require.main === module) {
 // Graceful Shutdown Handler: stop accepting connections, finish in-flight requests, close Socket.IO, MongoDB, and Redis
 const handleGracefulShutdown = (signal) => {
   logger.info(`Received ${signal}. Starting graceful shutdown...`);
+  if (reconcileTimer) clearInterval(reconcileTimer);
 
   const forceTimer = setTimeout(() => {
     logger.error('Forced process termination due to timeout.');

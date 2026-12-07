@@ -8,6 +8,8 @@ const IdempotencyKey = require('../models/IdempotencyKey');
 const { verifyTableSig } = require('../utils/tableToken');
 const { validateStatusTransition } = require('../utils/orderStateMachine');
 const { generateBillHtml, generateKotHtml } = require('../utils/invoiceGenerator');
+const { generateInvoicePdfBuffer, generateCreditNotePdfBuffer } = require('../utils/pdfGenerator');
+const { sendInvoiceEmail } = require('../services/emailService');
 const { createRazorpayRefund } = require('../services/razorpayService');
 const { reserveRefund, commitRefundReservation, releaseRefundReservation } = require('../utils/refundLedger');
 
@@ -850,6 +852,113 @@ const refundOrder = async (req, res, next) => {
   }
 };
 
+/**
+ * Download GST Tax Invoice PDF (by staff id or public orderToken)
+ */
+const downloadInvoicePdf = async (req, res, next) => {
+  try {
+    const order = req.params.token
+      ? await Order.findByToken(req.params.token)
+      : await Order.findById(req.params.id);
+
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    const settings = await Settings.get();
+    if (!order.invoiceNumber) {
+      order.invoiceNumber = await InvoiceSequence.getOrAssignForOrder(order);
+    }
+
+    const pdfBuffer = await generateInvoicePdfBuffer(order, settings);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="invoice-${order.orderNumber}.pdf"`);
+    res.send(pdfBuffer);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Download GST Credit Note PDF for a refunded order
+ */
+const downloadCreditNotePdf = async (req, res, next) => {
+  try {
+    const order = req.params.token
+      ? await Order.findByToken(req.params.token)
+      : await Order.findById(req.params.id);
+
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+    if (!order.refunds || order.refunds.length === 0) {
+      return res.status(400).json({ success: false, message: 'No refunds recorded for this order' });
+    }
+
+    const settings = await Settings.get();
+    const targetRefund = req.query.refundId
+      ? order.refunds.find((r) => r.refundId === req.query.refundId)
+      : order.refunds[order.refunds.length - 1];
+
+    const pdfBuffer = await generateCreditNotePdfBuffer(order, targetRefund, settings);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="credit-note-${order.orderNumber}.pdf"`);
+    res.send(pdfBuffer);
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Admin endpoint to email GST invoice PDF to customer
+ */
+const emailInvoice = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    const order = await Order.findById(req.params.id);
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    const settings = await Settings.get();
+    if (!order.invoiceNumber) {
+      order.invoiceNumber = await InvoiceSequence.getOrAssignForOrder(order);
+    }
+
+    const pdfBuffer = await generateInvoicePdfBuffer(order, settings);
+    const result = await sendInvoiceEmail({
+      to: email,
+      order,
+      pdfBuffer,
+      cafeName: settings.cafeName || 'Café Emerald'
+    });
+
+    await AuditLog.logAction({
+      userId: req.user?._id,
+      userEmail: req.user?.email,
+      userRole: req.user?.role,
+      action: 'invoice_emailed',
+      entity: 'Order',
+      entityId: order._id,
+      details: { to: email, configured: result.configured, sent: result.sent },
+      ip: req.ip
+    });
+
+    if (!result.configured) {
+      return res.status(200).json({
+        success: true,
+        sent: false,
+        configured: false,
+        message: 'Email provider is not configured (set RESEND_API_KEY). Invoice PDF is ready for download.'
+      });
+    }
+
+    res.json({ success: true, sent: true, id: result.id, message: `Invoice emailed to ${email}` });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createOrder,
   trackOrder,
@@ -861,6 +970,9 @@ module.exports = {
   getInvoiceData,
   printBill,
   printKot,
+  downloadInvoicePdf,
+  downloadCreditNotePdf,
+  emailInvoice,
   deleteOrder,
   refundOrder
 };
