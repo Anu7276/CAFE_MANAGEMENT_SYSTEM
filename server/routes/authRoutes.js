@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const {
   login,
+  refresh,
   register,
   logout,
   getMe,
@@ -9,18 +10,19 @@ const {
   createStaff,
   deleteStaff
 } = require('../controllers/authController');
-const { protect, requireRole, requireOwner } = require('../middleware/auth');
+const { protect, requireOwner } = require('../middleware/auth');
 const { loginLimiter } = require('../middleware/rateLimiter');
-const { validateBody, loginSchema, registerSchema } = require('../middleware/validate');
+const { validateBody, loginSchema, registerSchema, createStaffSchema } = require('../middleware/validate');
 
 router.post('/login', loginLimiter, validateBody(loginSchema), login);
-router.post('/register', validateBody(registerSchema), register);
+router.post('/refresh', refresh);
+router.post('/register', loginLimiter, validateBody(registerSchema), register);
 router.post('/logout', logout);
 router.get('/me', protect, getMe);
 
 // Staff management endpoints (strictly owner-only)
 router.get('/staff', protect, requireOwner, listStaff);
-router.post('/staff', protect, requireOwner, createStaff);
+router.post('/staff', protect, requireOwner, validateBody(createStaffSchema), createStaff);
 router.delete('/staff/:id', protect, requireOwner, deleteStaff);
 
 module.exports = router;

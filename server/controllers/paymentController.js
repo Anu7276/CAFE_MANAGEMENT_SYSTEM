@@ -3,6 +3,7 @@ const AuditLog = require('../models/AuditLog');
 const Settings = require('../models/Settings');
 const InvoiceSequence = require('../models/InvoiceSequence');
 const { createRazorpayOrder, verifyPaymentSignature, verifyWebhookSignature } = require('../services/razorpayService');
+const { releaseRefundReservation } = require('../utils/refundLedger');
 
 /**
  * Create a Razorpay Order for online UPI / Card payment
@@ -17,7 +18,15 @@ const initiatePayment = async (req, res, next) => {
       });
     }
 
-    const { orderToken, orderId } = req.body;
+    const { orderToken, orderId, method = 'upi' } = req.body;
+    const enabledMethods = settings.enabledPaymentMethods || {};
+    if (enabledMethods[method] === false) {
+      return res.status(403).json({
+        success: false,
+        message: `Payment method '${method}' is currently disabled.`
+      });
+    }
+
     let order = null;
 
     if (orderToken) {
@@ -34,6 +43,22 @@ const initiatePayment = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'This order is already marked as paid' });
     }
 
+    // One Razorpay order per café order: reuse existing razorpayOrderId if already created
+    if (order.razorpayOrderId) {
+      return res.json({
+        success: true,
+        data: {
+          keyId: process.env.RAZORPAY_KEY_ID || 'rzp_test_emerald_demo',
+          razorpayOrderId: order.razorpayOrderId,
+          amount: Math.round(Number(order.total) * 100),
+          currency: 'INR',
+          orderNumber: order.orderNumber,
+          table: order.table,
+          isSimulation: order.razorpayOrderId.startsWith('order_sim_')
+        }
+      });
+    }
+
     const razorpayOrder = await createRazorpayOrder({
       amount: order.total,
       currency: 'INR',
@@ -47,7 +72,7 @@ const initiatePayment = async (req, res, next) => {
 
     await Order.findByIdAndUpdate(order._id, {
       razorpayOrderId: razorpayOrder.id,
-      paymentMethod: 'upi'
+      paymentMethod: method
     });
 
     res.json({
@@ -119,9 +144,12 @@ const verifyPayment = async (req, res, next) => {
 
     const now = new Date().toISOString();
     const isPaymentPending = existingOrder.status === 'payment_pending';
+    const resolvedMethod = existingOrder.paymentMethod && existingOrder.paymentMethod !== 'counter'
+      ? existingOrder.paymentMethod
+      : 'upi';
     const setPayload = {
       paymentStatus: 'paid',
-      paymentMethod: 'upi',
+      paymentMethod: resolvedMethod,
       razorpayPaymentId,
       paidAt: now
     };
@@ -204,7 +232,10 @@ const handleWebhook = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Missing Razorpay webhook signature header' });
     }
 
-    const rawBody = req.rawBody || (Buffer.isBuffer(req.body) ? req.body : (typeof req.body === 'string' ? req.body : JSON.stringify(req.body)));
+    const rawBody = req.rawBody || (Buffer.isBuffer(req.body) ? req.body : null);
+    if (!rawBody) {
+      return res.status(400).json({ success: false, message: 'Missing raw request body for webhook verification' });
+    }
 
     const isValid = verifyWebhookSignature(rawBody, signature);
     if (!isValid) {
@@ -234,6 +265,26 @@ const handleWebhook = async (req, res, next) => {
         const existingOrder = await Order.findOne({ razorpayOrderId: rzpOrderId });
         if (!existingOrder) {
           return res.json({ status: 'ok', message: 'No matching order for webhook' });
+        }
+
+        // Amount mismatch protection
+        const capturedPaise = Number(payment?.amount || orderEntity?.amount_paid || 0);
+        const expectedPaise = Math.round(Number(existingOrder.total) * 100);
+        if (capturedPaise > 0 && Math.abs(capturedPaise - expectedPaise) > 100) {
+          await AuditLog.logAction({
+            userId: 'razorpay_webhook',
+            userEmail: 'webhook@razorpay.com',
+            userRole: 'webhook',
+            action: 'payment_amount_mismatch',
+            entity: 'Order',
+            entityId: existingOrder._id,
+            details: { razorpayOrderId: rzpOrderId, capturedPaise, expectedPaise },
+            ip: req.ip
+          });
+          return res.status(400).json({
+            success: false,
+            message: `Payment amount mismatch: expected ${expectedPaise} paise, got ${capturedPaise} paise`
+          });
         }
 
         const now = new Date().toISOString();
@@ -299,6 +350,66 @@ const handleWebhook = async (req, res, next) => {
 
         return res.json({ status: 'ok', processed: true });
       }
+    }
+
+    // 3b. Handle payment.failed webhook
+    if (event === 'payment.failed') {
+      const payment = payload?.payment?.entity;
+      const rzpOrderId = payment?.order_id;
+      const failureReason = payment?.error_description || payment?.error_reason || 'Payment failed';
+
+      if (rzpOrderId) {
+        const existingOrder = await Order.findOne({ razorpayOrderId: rzpOrderId });
+        if (existingOrder && existingOrder.paymentStatus !== 'paid') {
+          const updates = {
+            paymentStatus: 'failed',
+            paymentFailureReason: failureReason
+          };
+          if (existingOrder.status === 'payment_pending') {
+            updates.status = 'failed';
+          }
+
+          const updatedOrder = await Order.findByIdAndUpdate(
+            existingOrder._id,
+            {
+              $set: updates,
+              $push: {
+                statusHistory: {
+                  status: updates.status || existingOrder.status,
+                  timestamp: new Date().toISOString(),
+                  note: `Payment failed: ${failureReason}`
+                }
+              }
+            },
+            { new: true }
+          );
+
+          const io = req.app.get('io');
+          if (io) {
+            io.to('admin_kds').emit('order:updated', updatedOrder);
+            io.to(`order_${existingOrder.orderToken}`).emit('order:status', {
+              orderNumber: updatedOrder.orderNumber,
+              orderToken: updatedOrder.orderToken,
+              status: updatedOrder.status,
+              paymentStatus: 'failed',
+              paymentFailureReason: failureReason
+            });
+          }
+
+          await AuditLog.logAction({
+            userId: 'razorpay_webhook',
+            userEmail: 'webhook@razorpay.com',
+            userRole: 'webhook',
+            action: 'order_payment_failed_webhook',
+            entity: 'Order',
+            entityId: existingOrder._id,
+            details: { razorpayOrderId: rzpOrderId, failureReason },
+            ip: req.ip
+          });
+        }
+      }
+
+      return res.json({ status: 'ok', recordedPaymentFailure: true });
     }
 
     // 4. Handle refund.processed webhook idempotently
@@ -377,7 +488,7 @@ const handleWebhook = async (req, res, next) => {
       return res.json({ status: 'ok', processed: true });
     }
 
-    // 5. Handle refund.failed webhook idempotently
+    // 5. Handle refund.failed webhook idempotently and release reserved amount
     if (event === 'refund.failed') {
       const refundEntity = payload?.refund?.entity;
       const paymentId = refundEntity?.payment_id;
@@ -386,13 +497,17 @@ const handleWebhook = async (req, res, next) => {
       if (paymentId && refundId) {
         const order = await Order.findOne({ razorpayPaymentId: paymentId });
         if (order) {
-          const updatedRefunds = (order.refunds || []).map((r) => {
-            if (r.refundId === refundId) {
-              return { ...r, status: 'failed' };
-            }
-            return r;
+          await releaseRefundReservation(order._id, refundId);
+          await AuditLog.logAction({
+            userId: 'razorpay_webhook',
+            userEmail: 'webhook@razorpay.com',
+            userRole: 'webhook',
+            action: 'refund_failed_webhook',
+            entity: 'Order',
+            entityId: order._id,
+            details: { refundId, paymentId },
+            ip: req.ip
           });
-          await Order.findByIdAndUpdate(order._id, { refunds: updatedRefunds });
         }
       }
 

@@ -10,7 +10,7 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true, index: true },
   passwordHash: { type: String, required: true },
-  role: { type: String, default: 'staff', enum: ['owner', 'staff', 'kitchen'] },
+  role: { type: String, default: 'staff', enum: ['owner', 'manager', 'kitchen', 'cashier', 'staff'] },
   failedLoginAttempts: { type: Number, default: 0 },
   lockUntil: { type: Date, default: null }
 }, {

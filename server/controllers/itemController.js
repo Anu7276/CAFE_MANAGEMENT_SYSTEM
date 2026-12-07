@@ -2,6 +2,8 @@ const Item = require('../models/Item');
 const Category = require('../models/Category');
 const AuditLog = require('../models/AuditLog');
 const { uploadItemImage, deleteItemImage } = require('../services/cloudinaryService');
+const { validateImageUrl } = require('../utils/imageUrl');
+const { getCachedMenu, setCachedMenu, invalidateMenuCache } = require('../utils/menuCache');
 
 const getItems = async (req, res, next) => {
   try {
@@ -11,28 +13,40 @@ const getItems = async (req, res, next) => {
     if (category && category !== 'all') {
       query.category = category;
     }
-
     if (vegOnly === 'true') {
       query.isVeg = true;
     }
-
     if (search) {
       query.search = search;
     }
-
     if (includeDeleted === 'true' && req.user) {
       query.includeDeleted = true;
+    }
+
+    const canUseCache = !query.includeDeleted && !query.search;
+    const cacheKey = `${query.category || 'all'}:${query.isVeg ? 'veg' : 'all'}`;
+    if (canUseCache) {
+      const cached = await getCachedMenu(cacheKey);
+      if (cached) {
+        return res.json(cached);
+      }
     }
 
     const items = await Item.find(query);
     const categories = await Category.find();
 
-    res.json({
+    const responsePayload = {
       success: true,
       count: items.length,
       categories,
       data: items
-    });
+    };
+
+    if (canUseCache) {
+      await setCachedMenu(cacheKey, responsePayload);
+    }
+
+    res.json(responsePayload);
   } catch (error) {
     next(error);
   }
@@ -59,11 +73,21 @@ const createItem = async (req, res, next) => {
       const uploadRes = await uploadItemImage(req.file);
       imageUrl = uploadRes.url;
       imagePublicId = uploadRes.publicId;
+    } else if (imageUrl) {
+      const check = validateImageUrl(imageUrl);
+      if (!check.valid) {
+        return res.status(400).json({ success: false, message: check.reason });
+      }
     }
 
     let parsedSizes = [];
     if (req.body.sizes) {
       parsedSizes = typeof req.body.sizes === 'string' ? JSON.parse(req.body.sizes) : req.body.sizes;
+    }
+
+    let parsedTags = [];
+    if (req.body.dietaryTags) {
+      parsedTags = typeof req.body.dietaryTags === 'string' ? JSON.parse(req.body.dietaryTags) : req.body.dietaryTags;
     }
 
     const itemData = {
@@ -76,10 +100,18 @@ const createItem = async (req, res, next) => {
       emoji: req.body.emoji || '☕',
       isVeg: req.body.isVeg === true || req.body.isVeg === 'true',
       isAvailable: req.body.isAvailable !== false && req.body.isAvailable !== 'false',
+      gstRate: req.body.gstRate !== undefined ? Number(req.body.gstRate) : undefined,
+      dietaryTags: parsedTags,
       sizes: parsedSizes
     };
 
     const item = await Item.create(itemData);
+    await invalidateMenuCache();
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('menu:updated', { action: 'created', item });
+    }
 
     await AuditLog.logAction({
       userId: req.user?._id,
@@ -113,9 +145,9 @@ const updateItem = async (req, res, next) => {
     if (req.body.emoji !== undefined) updates.emoji = req.body.emoji;
     if (req.body.isVeg !== undefined) updates.isVeg = req.body.isVeg === true || req.body.isVeg === 'true';
     if (req.body.isAvailable !== undefined) updates.isAvailable = req.body.isAvailable === true || req.body.isAvailable === 'true';
+    if (req.body.gstRate !== undefined) updates.gstRate = Number(req.body.gstRate);
 
     if (req.file) {
-      // Delete old asset from Cloudinary or local disk
       if (existing.image) {
         await deleteItemImage(existing.image, existing.imagePublicId);
       }
@@ -123,6 +155,10 @@ const updateItem = async (req, res, next) => {
       updates.image = uploadRes.url;
       updates.imagePublicId = uploadRes.publicId;
     } else if (req.body.image && req.body.image !== existing.image) {
+      const check = validateImageUrl(req.body.image);
+      if (!check.valid) {
+        return res.status(400).json({ success: false, message: check.reason });
+      }
       if (existing.image) {
         await deleteItemImage(existing.image, existing.imagePublicId);
       }
@@ -133,8 +169,17 @@ const updateItem = async (req, res, next) => {
     if (req.body.sizes) {
       updates.sizes = typeof req.body.sizes === 'string' ? JSON.parse(req.body.sizes) : req.body.sizes;
     }
+    if (req.body.dietaryTags) {
+      updates.dietaryTags = typeof req.body.dietaryTags === 'string' ? JSON.parse(req.body.dietaryTags) : req.body.dietaryTags;
+    }
 
     const updatedItem = await Item.findByIdAndUpdate(req.params.id, updates);
+    await invalidateMenuCache();
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('menu:updated', { action: 'updated', item: updatedItem });
+    }
 
     await AuditLog.logAction({
       userId: req.user?._id,
@@ -162,8 +207,8 @@ const toggleAvailability = async (req, res, next) => {
 
     const newAvail = req.body.isAvailable !== undefined ? Boolean(req.body.isAvailable) : !item.isAvailable;
     const updated = await Item.findByIdAndUpdate(req.params.id, { isAvailable: newAvail });
+    await invalidateMenuCache();
 
-    // Broadcast item availability change live to all clients
     const io = req.app.get('io');
     if (io) {
       io.emit('item:availability', {
@@ -198,6 +243,12 @@ const deleteItem = async (req, res, next) => {
     }
 
     const deleted = await Item.softDelete(req.params.id);
+    await invalidateMenuCache();
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('menu:updated', { action: 'deleted', itemId: item._id });
+    }
 
     await AuditLog.logAction({
       userId: req.user?._id,
@@ -224,6 +275,12 @@ const restoreItem = async (req, res, next) => {
     }
 
     const restored = await Item.restore(req.params.id);
+    await invalidateMenuCache();
+
+    const io = req.app.get('io');
+    if (io) {
+      io.emit('menu:updated', { action: 'restored', item: restored });
+    }
 
     await AuditLog.logAction({
       userId: req.user?._id,

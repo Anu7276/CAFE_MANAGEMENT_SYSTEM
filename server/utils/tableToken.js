@@ -1,11 +1,20 @@
 const crypto = require('crypto');
 
-const getSecret = () => process.env.TABLE_SIGNING_SECRET || process.env.TABLE_TOKEN_SECRET || process.env.JWT_SECRET || 'emerald_table_token_default_secret_key';
+const DEV_EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
+
+const getSecret = () => {
+  const secret = process.env.TABLE_SIGNING_SECRET || process.env.TABLE_TOKEN_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('FATAL: TABLE_SIGNING_SECRET is required in production.');
+  }
+  return process.env.JWT_SECRET || DEV_EPHEMERAL_SECRET;
+};
 
 /**
- * Generate HMAC-SHA256 signature for a table number
- * @param {number|string} table 
- * @returns {string} Hex signature
+ * Generate HMAC-SHA256 signature for a table number.
+ * @param {number|string} table
+ * @returns {string} 32-char hex signature
  */
 function generateTableSig(table) {
   const secret = getSecret();
@@ -13,16 +22,19 @@ function generateTableSig(table) {
 }
 
 /**
- * Verify if provided signature matches table number
- * @param {number|string} table 
- * @param {string} sig 
+ * Verify if provided signature matches table number using timingSafeEqual.
+ * @param {number|string} table
+ * @param {string} sig
  * @returns {boolean}
  */
 function verifyTableSig(table, sig) {
   if (!table || !sig) return false;
   const expected = generateTableSig(table);
   try {
-    return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(String(sig)));
+    const a = Buffer.from(expected, 'utf8');
+    const b = Buffer.from(String(sig), 'utf8');
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
   } catch {
     return false;
   }

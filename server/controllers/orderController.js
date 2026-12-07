@@ -9,6 +9,7 @@ const { verifyTableSig } = require('../utils/tableToken');
 const { validateStatusTransition } = require('../utils/orderStateMachine');
 const { generateBillHtml, generateKotHtml } = require('../utils/invoiceGenerator');
 const { createRazorpayRefund } = require('../services/razorpayService');
+const { reserveRefund, commitRefundReservation, releaseRefundReservation } = require('../utils/refundLedger');
 
 /**
  * Server-side price calculation and order creation with idempotency and signed table token verification.
@@ -27,10 +28,18 @@ const createOrder = async (req, res, next) => {
       });
     }
 
-    if ((paymentMethod === 'upi' || paymentMethod === 'card') && settings.onlinePaymentEnabled === false) {
+    if (['upi', 'card', 'netbanking', 'wallet'].includes(paymentMethod) && settings.onlinePaymentEnabled === false) {
       return res.status(403).json({
         success: false,
-        message: 'Online payments are currently disabled. Please select Cash at Counter.'
+        message: 'Online payments are currently disabled. Please select Pay at Counter.'
+      });
+    }
+
+    const enabledMethods = settings.enabledPaymentMethods || {};
+    if (enabledMethods[paymentMethod] === false) {
+      return res.status(403).json({
+        success: false,
+        message: `Payment method '${paymentMethod}' is currently disabled by the café.`
       });
     }
 
@@ -78,7 +87,7 @@ const createOrder = async (req, res, next) => {
     const providedSig = tableSig || req.headers['x-table-sig'] || req.query.sig;
     const isSigValid = verifyTableSig(tableNumber, providedSig);
 
-    if (process.env.NODE_ENV === 'production' && !isSigValid) {
+    if (!isSigValid) {
       return res.status(403).json({
         success: false,
         message: 'Security verification failed: Invalid or missing signed table token. Please re-scan the QR code at your table.'
@@ -156,18 +165,32 @@ const createOrder = async (req, res, next) => {
       });
     }
 
-    // GST Calculation: 5% total (2.5% CGST + 2.5% SGST)
-    const cgst = Math.round(calculatedSubtotal * 0.025 * 100) / 100;
-    const sgst = Math.round(calculatedSubtotal * 0.025 * 100) / 100;
+    // Server-side coupon/discount validation
+    let discount = 0;
+    const rawCoupon = req.body.couponCode ? String(req.body.couponCode).trim().toUpperCase() : null;
+    let appliedCoupon = null;
+    if (rawCoupon === 'EMERALD10') {
+      discount = Math.min(100, Math.round(calculatedSubtotal * 0.1 * 100) / 100);
+      appliedCoupon = 'EMERALD10';
+    } else if (rawCoupon === 'WELCOME50' && calculatedSubtotal >= 299) {
+      discount = 50;
+      appliedCoupon = 'WELCOME50';
+    }
+
+    const taxableAmount = Math.max(0, Math.round((calculatedSubtotal - discount) * 100) / 100);
+    const cgstRate = Number(settings.cgstRate ?? 2.5);
+    const sgstRate = Number(settings.sgstRate ?? 2.5);
+    const cgst = Math.round(taxableAmount * (cgstRate / 100) * 100) / 100;
+    const sgst = Math.round(taxableAmount * (sgstRate / 100) * 100) / 100;
     const tax = Math.round((cgst + sgst) * 100) / 100;
-    const total = Math.round((calculatedSubtotal + tax) * 100) / 100;
+    const total = Math.round((taxableAmount + tax) * 100) / 100;
 
     // Generate unguessable random token for public customer status tracking
     const orderToken = crypto.randomBytes(16).toString('hex');
 
-    // UPI Payment Gate: If enabled, orders stay in payment_pending until Razorpay verification
-    const isUpiOrder = (paymentMethod || 'counter') === 'upi';
-    const requirePrePayment = Boolean(settings.requirePaymentBeforeKds) && isUpiOrder;
+    // Online Payment Gate: If enabled, orders stay in payment_pending until Razorpay verification
+    const isOnlineOrder = ['upi', 'card', 'netbanking', 'wallet'].includes(paymentMethod || 'counter');
+    const requirePrePayment = Boolean(settings.requirePaymentBeforeKds) && isOnlineOrder;
     const initialStatus = requirePrePayment ? 'payment_pending' : 'new';
 
     // Generate atomic, gap-free GST invoice number per financial year (CE/YYYY-YY/000001)
@@ -186,6 +209,8 @@ const createOrder = async (req, res, next) => {
         tableSig: providedSig || (isSigValid ? 'valid' : 'dev_unsigned'),
         items: validatedItems,
         subtotal: calculatedSubtotal,
+        discount,
+        couponCode: appliedCoupon,
         cgst,
         sgst,
         tax,
@@ -361,25 +386,18 @@ const getAllOrders = async (req, res, next) => {
 const updateOrderStatus = async (req, res, next) => {
   try {
     const { status, note } = req.body;
-    const validStatuses = ['new', 'preparing', 'ready', 'served', 'rejected'];
-
-    if (!validStatuses.includes(status)) {
-      return res.status(400).json({
-        success: false,
-        message: `Invalid status. Must be one of: ${validStatuses.join(', ')}`
-      });
-    }
 
     const existingOrder = await Order.findById(req.params.id);
     if (!existingOrder) {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
 
-    // Strict State Machine Verification
+    // Strict State Machine Verification (blocks staff from setting payment/refund/failed via PATCH)
     const transitionCheck = validateStatusTransition(
       existingOrder.status,
       status,
-      req.user?.role || 'staff'
+      req.user?.role || 'staff',
+      { viaPatch: true }
     );
 
     if (!transitionCheck.valid) {
@@ -571,7 +589,77 @@ const printKot = async (req, res, next) => {
 };
 
 /**
- * Staff / Admin delete order (used for smoke test cleanup and test order removal)
+ * Customer cancel order (looks up by exact _id ONLY, verifies orderToken)
+ */
+const cancelOrder = async (req, res, next) => {
+  try {
+    const { orderToken, reason } = req.body;
+    const order = await Order.findByExactId(req.params.id);
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    const expectedBuf = Buffer.from(String(order.orderToken || ''), 'utf8');
+    const providedBuf = Buffer.from(String(orderToken || ''), 'utf8');
+    const tokenMatches =
+      expectedBuf.length > 0 &&
+      expectedBuf.length === providedBuf.length &&
+      crypto.timingSafeEqual(expectedBuf, providedBuf);
+
+    if (!tokenMatches) {
+      return res.status(403).json({ success: false, message: 'Invalid or missing order token' });
+    }
+
+    if (!['payment_pending', 'new'].includes(order.status)) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot cancel order in '${order.status}' state. Please speak with café staff.`
+      });
+    }
+
+    if (order.paymentStatus === 'paid') {
+      return res.status(400).json({
+        success: false,
+        message: 'Paid orders cannot be self-cancelled. Please ask staff for a refund.'
+      });
+    }
+
+    const updated = await Order.findByIdAndUpdate(order._id, {
+      status: 'rejected',
+      statusNote: reason ? `Cancelled by customer: ${reason}` : 'Cancelled by customer'
+    });
+
+    const io = req.app.get('io');
+    if (io) {
+      io.to('admin_kds').emit('order:updated', updated);
+      io.to(`order_${order.orderToken}`).emit('order:status', {
+        orderNumber: updated.orderNumber,
+        orderToken: updated.orderToken,
+        status: updated.status,
+        updatedAt: updated.updatedAt,
+        statusHistory: updated.statusHistory
+      });
+    }
+
+    await AuditLog.logAction({
+      userId: 'customer',
+      userEmail: 'customer@table',
+      userRole: 'customer',
+      action: 'order_cancelled_by_customer',
+      entity: 'Order',
+      entityId: order._id,
+      details: { orderNumber: order.orderNumber, reason: reason || 'Customer cancelled' },
+      ip: req.ip
+    });
+
+    res.json({ success: true, message: 'Order cancelled', data: updated });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Staff / Admin delete order (ONLY test orders may be deleted; real orders are retained for GST records)
  */
 const deleteOrder = async (req, res, next) => {
   try {
@@ -581,24 +669,34 @@ const deleteOrder = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
 
-    const deleted = await Order.findByIdAndDelete(order._id);
+    if (!order.isTest) {
+      return res.status(403).json({
+        success: false,
+        message: 'Forbidden: Real customer orders cannot be deleted due to statutory GST record retention requirements. Use refund or reject instead.'
+      });
+    }
 
-    // Audit log
-    await AuditLog.create({
+    await Order.findByIdAndDelete(order._id);
+
+    await AuditLog.logAction({
       action: 'ORDER_DELETED',
       userId: req.user?._id || 'system',
       userEmail: req.user?.email || 'staff',
+      userRole: req.user?.role || 'owner',
+      entity: 'Order',
+      entityId: order._id,
       details: {
         orderId: order._id,
         orderNumber: order.orderNumber,
         isTest: order.isTest,
         total: order.total
-      }
+      },
+      ip: req.ip
     });
 
     res.json({
       success: true,
-      message: 'Order deleted successfully',
+      message: 'Test order deleted successfully',
       data: { _id: order._id, orderNumber: order.orderNumber }
     });
   } catch (error) {
@@ -607,7 +705,7 @@ const deleteOrder = async (req, res, next) => {
 };
 
 /**
- * Owner-only refund endpoint (full or partial amount)
+ * Owner / Manager refund endpoint (full or partial amount) using atomic refund ledger
  */
 const refundOrder = async (req, res, next) => {
   try {
@@ -624,54 +722,87 @@ const refundOrder = async (req, res, next) => {
     }
 
     const previouslyRefunded = Number(order.refundedAmount || 0);
-    const maxRefundable = Math.max(0, Number(order.total) - previouslyRefunded);
+    const maxRefundable = Math.max(0, Math.round((Number(order.total) - previouslyRefunded) * 100) / 100);
 
     if (maxRefundable <= 0) {
       return res.status(400).json({ success: false, message: 'Order has already been fully refunded' });
     }
 
-    // Default to full remaining balance if amount not specified
     const refundAmount = amount !== undefined && amount !== null ? Number(amount) : maxRefundable;
-
     if (isNaN(refundAmount) || refundAmount <= 0) {
       return res.status(400).json({ success: false, message: 'Refund amount must be a positive number' });
     }
 
-    if (refundAmount > maxRefundable) {
-      return res.status(400).json({
-        success: false,
-        message: `Refund amount (₹${refundAmount}) exceeds maximum refundable balance (₹${maxRefundable})`
-      });
+    // Role-based refund limit check: managers have a configurable limit; owners are unlimited
+    const userRole = req.user?.role === 'admin' ? 'owner' : (req.user?.role || 'owner');
+    if (userRole === 'manager') {
+      const settings = await Settings.get();
+      const managerLimit = Number(settings.managerRefundLimit ?? 500);
+      if (refundAmount > managerLimit) {
+        return res.status(403).json({
+          success: false,
+          message: `Forbidden: Manager refund limit is ₹${managerLimit}. Ask the owner to process ₹${refundAmount}.`
+        });
+      }
     }
 
     // Generate atomic, gap-free GST Credit Note number (CE-CN/YYYY-YY/000001)
     const creditNoteNumber = await InvoiceSequence.claimNextCreditNote();
 
-    let razorpayRefund = null;
-    if (order.razorpayPaymentId) {
-      razorpayRefund = await createRazorpayRefund({
-        paymentId: order.razorpayPaymentId,
-        amount: refundAmount,
-        notes: {
-          reason: reason || 'Customer requested refund',
-          creditNoteNumber,
-          orderId: String(order._id)
-        }
+    // Atomically reserve the refund amount in the ledger before calling Razorpay
+    const reservation = await reserveRefund(
+      order._id,
+      refundAmount,
+      reason || 'Customer requested refund',
+      creditNoteNumber
+    );
+
+    if (!reservation.ok) {
+      return res.status(reservation.statusCode || 400).json({
+        success: false,
+        message: reservation.error
       });
-    } else {
-      // Counter cash refund simulation
-      razorpayRefund = {
-        id: 'rfnd_cash_' + Date.now(),
-        status: 'processed',
-        amount: Math.round(refundAmount * 100)
-      };
     }
 
-    const newRefundedTotal = previouslyRefunded + refundAmount;
-    const isFullRefund = newRefundedTotal >= Number(order.total);
-    const refundStatus = isFullRefund ? 'full' : 'partial';
+    let razorpayRefund = null;
+    try {
+      if (order.razorpayPaymentId) {
+        razorpayRefund = await createRazorpayRefund({
+          paymentId: order.razorpayPaymentId,
+          amount: refundAmount,
+          notes: {
+            reason: reason || 'Customer requested refund',
+            creditNoteNumber,
+            orderId: String(order._id)
+          }
+        });
+      } else {
+        razorpayRefund = {
+          id: 'rfnd_cash_' + Date.now(),
+          status: 'processed',
+          amount: Math.round(refundAmount * 100)
+        };
+      }
+    } catch (gatewayErr) {
+      // Gateway call failed — release reserved balance so it can be retried
+      await releaseRefundReservation(order._id, reservation.reservationId);
+      return res.status(502).json({
+        success: false,
+        message: `Refund gateway error: ${gatewayErr.message}`
+      });
+    }
 
-    const refundEntry = {
+    const newRefundedTotal = Number(reservation.order.refundedAmount || 0);
+    const refundStatus = reservation.order.refundStatus;
+
+    const updatedOrder = await commitRefundReservation(order._id, reservation.reservationId, {
+      refundId: razorpayRefund.id,
+      status: razorpayRefund.status || 'processed',
+      creditNoteNumber,
+      note: `Refund of ₹${refundAmount} (${razorpayRefund.status || 'processed'}). Credit Note: ${creditNoteNumber}. Reason: ${reason || 'N/A'}`
+    });
+
+    const refundEntry = (updatedOrder.refunds || []).find((r) => r.refundId === razorpayRefund.id) || {
       refundId: razorpayRefund.id,
       amount: refundAmount,
       reason: reason || 'Customer requested refund',
@@ -680,26 +811,6 @@ const refundOrder = async (req, res, next) => {
       createdAt: new Date().toISOString()
     };
 
-    const updatedOrder = await Order.findByIdAndUpdate(
-      order._id,
-      {
-        $set: {
-          refundStatus,
-          refundedAmount: newRefundedTotal,
-          creditNoteNumber
-        },
-        $push: {
-          refunds: refundEntry,
-          statusHistory: {
-            status: isFullRefund ? 'refunded' : order.status,
-            note: `Refund of ₹${refundAmount} processed (${refundStatus}). Credit Note: ${creditNoteNumber}. Reason: ${reason || 'N/A'}`
-          }
-        }
-      },
-      { new: true }
-    );
-
-    // Audit Log entry
     await AuditLog.logAction({
       userId: req.user?._id || 'owner',
       userEmail: req.user?.email || 'owner',
@@ -719,7 +830,6 @@ const refundOrder = async (req, res, next) => {
       ip: req.ip
     });
 
-    // Realtime notification
     const io = req.app.get('io');
     if (io) {
       io.to('admin_kds').emit('order:refunded', updatedOrder);
@@ -746,6 +856,7 @@ module.exports = {
   getOrderById,
   getAllOrders,
   updateOrderStatus,
+  cancelOrder,
   markOrderPaid,
   getInvoiceData,
   printBill,

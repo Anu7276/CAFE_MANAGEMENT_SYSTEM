@@ -30,7 +30,7 @@ function getSharedRedisClient() {
 
 function createLimiterStore(prefix) {
   const client = getSharedRedisClient();
-  if (!client) return undefined; // express-rate-limit in-memory store fallback
+  if (!client) return undefined;
 
   return new RedisStore({
     sendCommand: (...args) => client.call(...args),
@@ -39,8 +39,8 @@ function createLimiterStore(prefix) {
 }
 
 const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10, // 10 attempts per IP per window
+  windowMs: 15 * 60 * 1000,
+  max: 10,
   standardHeaders: true,
   legacyHeaders: false,
   store: createLimiterStore('login'),
@@ -52,13 +52,37 @@ const loginLimiter = rateLimit({
 
 const orderLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 25, // 25 order submissions per 15 minutes per IP
+  max: 25,
   standardHeaders: true,
   legacyHeaders: false,
   store: createLimiterStore('order'),
   message: {
     success: false,
     message: 'Too many orders placed from this network. Please check with café staff.'
+  }
+});
+
+const cancelLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: createLimiterStore('cancel'),
+  message: {
+    success: false,
+    message: 'Too many cancellation requests. Please speak with café staff.'
+  }
+});
+
+const paymentLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  store: createLimiterStore('payment'),
+  message: {
+    success: false,
+    message: 'Too many payment requests. Please wait a moment and try again.'
   }
 });
 
@@ -77,6 +101,8 @@ const apiLimiter = rateLimit({
 module.exports = {
   loginLimiter,
   orderLimiter,
+  cancelLimiter,
+  paymentLimiter,
   apiLimiter,
   createLimiterStore,
   getSharedRedisClient

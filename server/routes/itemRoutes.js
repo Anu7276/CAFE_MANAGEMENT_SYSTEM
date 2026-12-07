@@ -9,20 +9,29 @@ const {
   deleteItem,
   restoreItem
 } = require('../controllers/itemController');
-const { protect, requireRole, requireOwner } = require('../middleware/auth');
+const { protect, requirePermission } = require('../middleware/auth');
 const upload = require('../middleware/upload');
+const imageGuard = require('../middleware/imageGuard');
+const {
+  validateBody,
+  validateQuery,
+  createItemSchema,
+  updateItemSchema,
+  toggleAvailabilitySchema,
+  itemsQuerySchema
+} = require('../middleware/validate');
 
 // Public menu items
-router.get('/', getItems);
+router.get('/', validateQuery(itemsQuerySchema), getItems);
 router.get('/:id', getItemById);
 
 // Staff can toggle availability when items run out during shifts
-router.patch('/:id/availability', protect, requireRole(['owner', 'staff']), toggleAvailability);
+router.patch('/:id/availability', protect, requirePermission('items:availability'), validateBody(toggleAvailabilitySchema), toggleAvailability);
 
-// Owner-only menu mutations (catalog creation, editing pricing, deleting, restoring)
-router.post('/', protect, requireOwner, upload.single('imageFile'), createItem);
-router.put('/:id', protect, requireOwner, upload.single('imageFile'), updateItem);
-router.delete('/:id', protect, requireOwner, deleteItem);
-router.patch('/:id/restore', protect, requireOwner, restoreItem);
+// Owner / Manager menu mutations (with magic-byte imageGuard & Zod validation)
+router.post('/', protect, requirePermission('items:write'), upload.single('imageFile'), imageGuard, validateBody(createItemSchema), createItem);
+router.put('/:id', protect, requirePermission('items:write'), upload.single('imageFile'), imageGuard, validateBody(updateItemSchema), updateItem);
+router.delete('/:id', protect, requirePermission('items:write'), deleteItem);
+router.patch('/:id/restore', protect, requirePermission('items:write'), restoreItem);
 
 module.exports = router;

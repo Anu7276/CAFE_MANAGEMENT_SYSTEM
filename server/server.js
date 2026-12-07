@@ -20,7 +20,10 @@ const { connectDB, getStatus } = require('./config/db');
 const { setupRedisAdapter } = require('./config/redis');
 const { logger, httpLogger } = require('./config/logger');
 const { errorHandler } = require('./middleware/error');
-const { apiLimiter } = require('./middleware/rateLimiter');
+const { apiLimiter, getSharedRedisClient } = require('./middleware/rateLimiter');
+const { getJwtSecret, STAFF_ROLES } = require('./middleware/auth');
+const Order = require('./models/Order');
+const mongoose = require('mongoose');
 
 // Route Imports
 const authRoutes = require('./routes/authRoutes');
@@ -202,19 +205,32 @@ app.get('/api/version', (req, res) => {
   });
 });
 
-// Readiness check (Readiness probe)
-app.get('/ready', (req, res) => {
+// Readiness check (Readiness probe: checks MongoDB and Redis when configured)
+app.get('/ready', async (req, res) => {
   const isDbReady = getStatus();
-  if (process.env.NODE_ENV === 'production' && !isDbReady) {
+  let redisStatus = 'not_configured';
+  const redisClient = getSharedRedisClient();
+  if (redisClient) {
+    try {
+      const pong = await redisClient.ping();
+      redisStatus = pong === 'PONG' ? 'connected' : 'degraded';
+    } catch {
+      redisStatus = 'disconnected';
+    }
+  }
+
+  if (process.env.NODE_ENV === 'production' && (!isDbReady || redisStatus === 'disconnected')) {
     return res.status(503).json({
       status: 'unready',
-      database: 'disconnected',
+      database: isDbReady ? 'connected' : 'disconnected',
+      redis: redisStatus,
       timestamp: new Date().toISOString()
     });
   }
   res.json({
     status: 'ready',
     database: isDbReady ? 'connected' : 'local_store',
+    redis: redisStatus,
     uptime: Math.floor(process.uptime()),
     timestamp: new Date().toISOString()
   });
@@ -234,14 +250,14 @@ if (fs.existsSync(clientDist)) {
 app.use(errorHandler);
 
 // Socket.io authenticated rooms:
-// 1. Staff / Admin room ('admin_kds') requires valid JWT with staff or owner role
-// 2. Customer tracking room ('order_<orderToken>') requires valid orderToken
+// 1. Staff / Admin room ('admin_kds') requires valid JWT from handshake.auth.token ONLY (no ?token= query param)
+// 2. Customer tracking room ('order_<orderToken>') requires a valid existing orderToken
 io.use((socket, next) => {
   try {
-    const token = socket.handshake.auth?.token || socket.handshake.query?.token;
+    const token = socket.handshake.auth?.token;
     if (token) {
       try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'emerald_super_secret_cafe_jwt_key_2026');
+        const decoded = jwt.verify(token, getJwtSecret());
         socket.user = decoded;
       } catch (err) {
         // Token invalid or expired, continue as guest
@@ -253,20 +269,24 @@ io.use((socket, next) => {
   }
 });
 
+const KDS_ALLOWED_ROLES = [...STAFF_ROLES, 'admin'];
+
 io.on('connection', (socket) => {
-  // If user is authenticated staff or owner, join kitchen / admin room
-  if (socket.user && ['owner', 'staff', 'admin'].includes(socket.user.role)) {
+  if (socket.user && KDS_ALLOWED_ROLES.includes(socket.user.role)) {
     socket.join('admin_kds');
-    console.log(`[Socket] Staff/Admin ${socket.user.name} (${socket.user.role}) joined 'admin_kds' room`);
   }
 
-  // Allow customer to join only their specific order tracking room
-  socket.on('join:order', (data) => {
+  // Allow customer to join only their specific order tracking room with a valid orderToken
+  socket.on('join:order', async (data) => {
     const orderToken = typeof data === 'string' ? data : data?.orderToken;
     if (orderToken && typeof orderToken === 'string' && orderToken.length >= 16) {
+      const order = await Order.findByToken(orderToken).catch(() => null);
+      if (!order) {
+        socket.emit('joined:order', { success: false, message: 'Invalid order token' });
+        return;
+      }
       const room = `order_${orderToken}`;
       socket.join(room);
-      console.log(`[Socket] Customer joined private tracking room: ${room}`);
       socket.emit('joined:order', { room, success: true });
     }
   });
@@ -274,8 +294,8 @@ io.on('connection', (socket) => {
   // Allow admin client to explicitly join admin_kds if authenticated after connection
   socket.on('auth:staff', (token) => {
     try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'emerald_super_secret_cafe_jwt_key_2026');
-      if (['owner', 'staff', 'admin'].includes(decoded.role)) {
+      const decoded = jwt.verify(token, getJwtSecret());
+      if (KDS_ALLOWED_ROLES.includes(decoded.role)) {
         socket.user = decoded;
         socket.join('admin_kds');
         socket.emit('auth:success', { role: decoded.role });
@@ -302,19 +322,38 @@ if (require.main === module) {
   });
 }
 
-// Graceful Shutdown Handler
+// Graceful Shutdown Handler: stop accepting connections, finish in-flight requests, close Socket.IO, MongoDB, and Redis
 const handleGracefulShutdown = (signal) => {
   logger.info(`Received ${signal}. Starting graceful shutdown...`);
-  server.close(() => {
-    logger.info('HTTP and WebSocket servers closed.');
-    process.exit(0);
-  });
 
-  // Force close after 10s if dangling connections persist
-  setTimeout(() => {
+  const forceTimer = setTimeout(() => {
     logger.error('Forced process termination due to timeout.');
     process.exit(1);
-  }, 10000).unref();
+  }, 10000);
+  forceTimer.unref();
+
+  server.close(async () => {
+    logger.info('HTTP server closed.');
+    try {
+      await new Promise((resolve) => io.close(() => resolve()));
+      logger.info('Socket.IO server closed.');
+    } catch {}
+    try {
+      if (mongoose.connection && mongoose.connection.readyState !== 0) {
+        await mongoose.disconnect();
+        logger.info('MongoDB disconnected.');
+      }
+    } catch {}
+    try {
+      const redisClient = getSharedRedisClient();
+      if (redisClient && typeof redisClient.quit === 'function') {
+        await redisClient.quit();
+        logger.info('Redis client closed.');
+      }
+    } catch {}
+    clearTimeout(forceTimer);
+    process.exit(0);
+  });
 };
 
 process.on('SIGTERM', () => handleGracefulShutdown('SIGTERM'));

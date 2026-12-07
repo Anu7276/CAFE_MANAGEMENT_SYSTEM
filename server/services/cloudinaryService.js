@@ -1,19 +1,24 @@
 /**
  * Cloudinary Storage & Asset Management Service
- * Provides upload and asset deletion for menu items.
- * Falls back to local disk storage in development when Cloudinary is not configured.
+ * Mandatory in production (fails closed without silent local fallback).
+ * Falls back to local disk storage only in development/test when Cloudinary is not configured.
  */
 
 const cloudinary = require('cloudinary').v2;
 const fs = require('fs');
 const path = require('path');
 
-// Configure Cloudinary if credentials are present
+const isProd = process.env.NODE_ENV === 'production';
+
 const isCloudinaryConfigured = Boolean(
   process.env.CLOUDINARY_CLOUD_NAME &&
   process.env.CLOUDINARY_API_KEY &&
   process.env.CLOUDINARY_API_SECRET
 );
+
+if (isProd && !isCloudinaryConfigured) {
+  throw new Error('FATAL: Cloudinary credentials (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET) are mandatory in production.');
+}
 
 if (isCloudinaryConfigured) {
   cloudinary.config({
@@ -24,18 +29,12 @@ if (isCloudinaryConfigured) {
   });
 }
 
-/**
- * Upload an uploaded multer file to Cloudinary or return local path
- * @param {Express.Multer.File} file 
- * @returns {Promise<{ url: string, publicId: string | null }>}
- */
 async function uploadItemImage(file) {
   if (!file) {
     return { url: null, publicId: null };
   }
 
-  // If in production or Cloudinary credentials are provided, upload to Cloudinary
-  if (isCloudinaryConfigured || (process.env.NODE_ENV === 'production' && isCloudinaryConfigured)) {
+  if (isCloudinaryConfigured) {
     try {
       const uploadResult = await cloudinary.uploader.upload(file.path, {
         folder: 'cafe_emerald/items',
@@ -49,7 +48,6 @@ async function uploadItemImage(file) {
         ]
       });
 
-      // Remove temporary file from local disk after successful cloud upload
       if (fs.existsSync(file.path)) {
         fs.unlinkSync(file.path);
       }
@@ -59,36 +57,35 @@ async function uploadItemImage(file) {
         publicId: uploadResult.public_id
       };
     } catch (err) {
-      console.error('Cloudinary upload failed:', err.message);
-      // Fallback to local file path if Cloudinary fails
-      return {
-        url: `/uploads/${file.filename}`,
-        publicId: null
-      };
+      if (fs.existsSync(file.path)) {
+        try {
+          fs.unlinkSync(file.path);
+        } catch {}
+      }
+      if (isProd) {
+        throw new Error(`Cloudinary upload failed in production: ${err.message}`);
+      }
+      throw err;
     }
   }
 
-  // Local development fallback
+  if (isProd) {
+    throw new Error('Cloudinary is required in production.');
+  }
+
   return {
     url: `/uploads/${file.filename}`,
     publicId: null
   };
 }
 
-/**
- * Delete an old item asset from Cloudinary or local disk
- * @param {string} imageUrl 
- * @param {string} [publicId] 
- */
 async function deleteItemImage(imageUrl, publicId) {
   if (!imageUrl && !publicId) return;
 
-  // 1. Delete from Cloudinary if publicId exists or URL is a Cloudinary URL
   if (isCloudinaryConfigured && (publicId || (imageUrl && imageUrl.includes('res.cloudinary.com')))) {
     try {
       let targetId = publicId;
       if (!targetId && imageUrl) {
-        // Extract public ID from Cloudinary URL: .../upload/v1234/cafe_emerald/items/xyz.jpg
         const matches = imageUrl.match(/\/upload\/(?:v\d+\/)?([^\.]+)/);
         if (matches && matches[1]) {
           targetId = matches[1];
@@ -97,7 +94,6 @@ async function deleteItemImage(imageUrl, publicId) {
 
       if (targetId) {
         await cloudinary.uploader.destroy(targetId);
-        console.log(`[Cloudinary] Deleted old asset: ${targetId}`);
       }
     } catch (err) {
       console.warn(`[Cloudinary] Asset deletion warning for ${imageUrl}:`, err.message);
@@ -105,14 +101,12 @@ async function deleteItemImage(imageUrl, publicId) {
     return;
   }
 
-  // 2. Delete from local disk if it's a local /uploads/ file
   if (imageUrl && imageUrl.startsWith('/uploads/')) {
     try {
       const filename = path.basename(imageUrl);
       const localFilePath = path.join(__dirname, '../public/uploads', filename);
       if (fs.existsSync(localFilePath)) {
         fs.unlinkSync(localFilePath);
-        console.log(`[Local Disk] Removed replaced asset: ${filename}`);
       }
     } catch (err) {
       console.warn(`[Local Disk] Failed to delete local asset ${imageUrl}:`, err.message);

@@ -6,6 +6,7 @@ const {
   getOrderById,
   getAllOrders,
   updateOrderStatus,
+  cancelOrder,
   markOrderPaid,
   getInvoiceData,
   printBill,
@@ -13,25 +14,35 @@ const {
   deleteOrder,
   refundOrder
 } = require('../controllers/orderController');
-const { protect, requireRole, requireOwner } = require('../middleware/auth');
-const { orderLimiter } = require('../middleware/rateLimiter');
-const { validateBody, createOrderSchema, updateOrderStatusSchema } = require('../middleware/validate');
+const { protect, requirePermission, requireOwner } = require('../middleware/auth');
+const { orderLimiter, cancelLimiter } = require('../middleware/rateLimiter');
+const {
+  validateBody,
+  validateQuery,
+  createOrderSchema,
+  updateOrderStatusSchema,
+  cancelOrderSchema,
+  markPaidSchema,
+  refundOrderSchema,
+  ordersQuerySchema
+} = require('../middleware/validate');
 
-// Public customer order placement (rate limited & Zod validated)
+// Public customer order placement & cancel (separate rate limiters & Zod validated)
 router.post('/', orderLimiter, validateBody(createOrderSchema), createOrder);
+router.post('/:id/cancel', cancelLimiter, validateBody(cancelOrderSchema), cancelOrder);
 
 // Public unguessable order tracking for customer
 router.get('/track/:token', trackOrder);
 
-// Staff / Admin endpoints (Protected)
-router.get('/', protect, requireRole(['owner', 'staff']), getAllOrders);
-router.get('/:id', protect, requireRole(['owner', 'staff']), getOrderById);
-router.patch('/:id/status', protect, requireRole(['owner', 'staff']), validateBody(updateOrderStatusSchema), updateOrderStatus);
-router.patch('/:id/mark-paid', protect, requireRole(['owner', 'staff']), markOrderPaid);
-router.get('/:id/invoice', protect, requireRole(['owner', 'staff']), getInvoiceData);
-router.get('/:id/print/bill', protect, requireRole(['owner', 'staff']), printBill);
-router.get('/:id/print/kot', protect, requireRole(['owner', 'staff']), printKot);
+// Staff / Admin endpoints (Protected with RBAC permissions & Zod)
+router.get('/', protect, requirePermission('orders:read'), validateQuery(ordersQuerySchema), getAllOrders);
+router.get('/:id', protect, requirePermission('orders:read'), getOrderById);
+router.patch('/:id/status', protect, requirePermission('orders:status'), validateBody(updateOrderStatusSchema), updateOrderStatus);
+router.patch('/:id/mark-paid', protect, requirePermission('orders:mark_paid'), validateBody(markPaidSchema), markOrderPaid);
+router.get('/:id/invoice', protect, requirePermission('orders:invoice'), getInvoiceData);
+router.get('/:id/print/bill', protect, requirePermission('orders:invoice'), printBill);
+router.get('/:id/print/kot', protect, requirePermission('orders:kot'), printKot);
 router.delete('/:id', protect, requireOwner, deleteOrder);
-router.post('/:id/refund', protect, requireOwner, refundOrder);
+router.post('/:id/refund', protect, requirePermission('orders:refund'), validateBody(refundOrderSchema), refundOrder);
 
 module.exports = router;

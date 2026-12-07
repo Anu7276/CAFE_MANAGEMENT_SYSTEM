@@ -1,23 +1,37 @@
 {
   "users": [
     {
-      "_id": "usr_admin_1",
-      "name": "Café Manager",
+      "_id": "usr_test_admin",
+      "name": "Test Administrator",
       "email": "admin@cafeemerald.com",
-      "passwordHash": "$2a$10$m/xkaGsDq5Oclb9GmctpIO4zO0Aq10G6g4SdaIh4RjGGFzs4HlBvu",
+      "passwordHash": "$2a$10$7sx5HS7XfojvqHDXpq.xIO.9gcLu6QcwhAMFp6Z/z/WnDy4g2tLmG",
       "role": "owner",
       "failedLoginAttempts": 1,
       "lockUntil": null
     },
     {
-      "_id": "usr_1794761036671",
-      "name": "Lockout Tester",
-      "email": "lockout_test@cafeemerald.com",
-      "passwordHash": "$2a$10$rE10By/LTNwWYLci.n40jOyPTi/hWcoaXvAwjQ0WGhceuhzXeTXzu",
-      "role": "staff",
-      "failedLoginAttempts": 0,
-      "lockUntil": null,
-      "createdAt": "2026-11-15T16:43:56.753Z"
+      "_id": "usr_owner_test_1796641998784",
+      "name": "Owner Tester",
+      "email": "owner@cafeemerald.com",
+      "role": "owner"
+    },
+    {
+      "_id": "usr_staff_test_1796641998784",
+      "name": "Barista Tester",
+      "email": "staff@cafeemerald.com",
+      "role": "staff"
+    },
+    {
+      "_id": "usr_owner_refund_1796642003591",
+      "name": "Owner Tester",
+      "email": "owner@cafeemerald.com",
+      "role": "owner"
+    },
+    {
+      "_id": "usr_staff_refund_1796642003591",
+      "name": "Staff Tester",
+      "email": "staff@cafeemerald.com",
+      "role": "staff"
     }
   ],
   "categories": [
@@ -554,9 +568,1764 @@
       "isVeg": true,
       "isAvailable": true,
       "sizes": []
+    },
+    {
+      "_id": "item_1796632740516",
+      "name": "Artisanal Cinnamon Roll",
+      "category": "desserts",
+      "price": 150,
+      "description": "Freshly baked brioche swirled with Korintje cinnamon and cream cheese glaze.",
+      "image": "",
+      "emoji": "🥐",
+      "isVeg": true,
+      "isAvailable": true,
+      "isDeleted": true,
+      "sizes": [],
+      "createdAt": "2026-12-07T08:39:00.516Z",
+      "updatedAt": "2026-12-07T08:39:00.598Z"
+    },
+    {
+      "_id": "item_1796632881494",
+      "name": "Artisanal Cinnamon Roll",
+      "category": "desserts",
+      "price": 150,
+      "description": "Freshly baked brioche swirled with Korintje cinnamon and cream cheese glaze.",
+      "image": "",
+      "emoji": "🥐",
+      "isVeg": true,
+      "isAvailable": true,
+      "isDeleted": true,
+      "sizes": [],
+      "createdAt": "2026-12-07T08:41:21.494Z",
+      "updatedAt": "2026-12-07T08:41:21.518Z"
+    },
+    {
+      "_id": "item_1796632905465",
+      "name": "Permission Test Coffee",
+      "category": "Coffee",
+      "price": 150,
+      "description": "",
+      "image": "",
+      "emoji": "☕",
+      "isVeg": true,
+      "isAvailable": false,
+      "isDeleted": false,
+      "sizes": [],
+      "createdAt": "2026-12-07T08:41:45.465Z",
+      "updatedAt": "2026-12-07T08:41:45.485Z"
+    },
+    {
+      "_id": "item_1796633821782",
+      "name": "Artisanal Cinnamon Roll",
+      "category": "desserts",
+      "price": 150,
+      "description": "Freshly baked brioche swirled with Korintje cinnamon and cream cheese glaze.",
+      "image": "",
+      "emoji": "🥐",
+      "isVeg": true,
+      "isAvailable": true,
+      "isDeleted": true,
+      "sizes": [],
+      "createdAt": "2026-12-07T08:57:01.783Z",
+      "updatedAt": "2026-12-07T08:57:01.810Z"
+    },
+    {
+      "_id": "item_1796633843690",
+      "name": "Permission Test Coffee",
+      "category": "Coffee",
+      "price": 150,
+      "description": "",
+      "image": "",
+      "emoji": "☕",
+      "isVeg": true,
+      "isAvailable": false,
+      "isDeleted": false,
+      "sizes": [],
+      "createdAt": "2026-12-07T08:57:23.690Z",
+      "updatedAt": "2026-12-07T08:57:23.708Z"
+    },
+    {
+      "_id": "item_1796641977046",
+      "name": "Artisanal Cinnamon Roll",
+      "category": "desserts",
+      "price": 150,
+      "description": "Freshly baked brioche swirled with Korintje cinnamon and cream cheese glaze.",
+      "image": "",
+      "emoji": "🥐",
+      "isVeg": true,
+      "isAvailable": true,
+      "isDeleted": true,
+      "sizes": [],
+      "createdAt": "2026-12-07T11:12:57.046Z",
+      "updatedAt": "2026-12-07T11:12:57.068Z"
+    },
+    {
+      "_id": "item_1796641998936",
+      "name": "Permission Test Coffee",
+      "category": "Coffee",
+      "price": 150,
+      "description": "",
+      "image": "",
+      "emoji": "☕",
+      "isVeg": true,
+      "isAvailable": false,
+      "isDeleted": false,
+      "sizes": [],
+      "createdAt": "2026-12-07T11:13:18.936Z",
+      "updatedAt": "2026-12-07T11:13:18.955Z"
     }
   ],
   "orders": [
+    {
+      "_id": "ord_1796642003766_e3544f5f",
+      "orderToken": "eb5d2592ac98e689b3123e299144ff7d",
+      "idempotencyKey": null,
+      "orderNumber": 1089,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Iced Latte",
+          "price": 180,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 180,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": "pay_hook_failed_123",
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [
+        {
+          "refundId": "rfnd_failed_target_456",
+          "amount": 180,
+          "status": "failed",
+          "createdAt": "2026-12-07T11:13:23.764Z"
+        }
+      ],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T11:13:23.766Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T11:13:23.766Z",
+      "updatedAt": "2026-12-07T11:13:23.776Z"
+    },
+    {
+      "_id": "ord_1796642003744_7a707592",
+      "orderToken": "6befc78407b91356fd0cb6ba397c9c2b",
+      "idempotencyKey": null,
+      "orderNumber": 1088,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Cheesecake",
+          "price": 220,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 220,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": "pay_webhook_refund_123",
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "full",
+      "refundedAmount": 220,
+      "creditNoteNumber": "CE-CN/2026-27/000313",
+      "refunds": [
+        {
+          "refundId": "rfnd_hook_abc123",
+          "amount": 220,
+          "creditNoteNumber": "CE-CN/2026-27/000313",
+          "status": "processed",
+          "createdAt": "2026-12-07T11:13:23.750Z"
+        }
+      ],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T11:13:23.744Z",
+          "note": "Order placed"
+        },
+        {
+          "status": "refunded",
+          "note": "Webhook refund.processed: ₹220 credited. Credit Note: CE-CN/2026-27/000313"
+        }
+      ],
+      "createdAt": "2026-12-07T11:13:23.744Z",
+      "updatedAt": "2026-12-07T11:13:23.751Z"
+    },
+    {
+      "_id": "ord_1796642003709_8328fcb6",
+      "orderToken": "2fd48f44c944cd2eb015c988a478f012",
+      "idempotencyKey": null,
+      "orderNumber": 1087,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Sandwich",
+          "price": 150,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 150,
+      "note": "",
+      "paymentMethod": "cash",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": null,
+      "status": "refunded",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "full",
+      "refundedAmount": 150,
+      "creditNoteNumber": "CE-CN/2026-27/000312",
+      "refunds": [
+        {
+          "refundId": "rfnd_cash_1796642003730",
+          "reservationId": "resv_1796642003727_e62cb7210ce1",
+          "amount": 150,
+          "reason": "Customer requested refund",
+          "creditNoteNumber": "CE-CN/2026-27/000312",
+          "status": "processed",
+          "createdAt": "2026-12-07T11:13:23.727Z"
+        }
+      ],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T11:13:23.709Z",
+          "note": "Order placed"
+        },
+        {
+          "status": "refunded",
+          "timestamp": "2026-12-07T11:13:23.731Z",
+          "note": "Refund of ₹150 (processed). Credit Note: CE-CN/2026-27/000312. Reason: Customer requested refund"
+        }
+      ],
+      "createdAt": "2026-12-07T11:13:23.709Z",
+      "updatedAt": "2026-12-07T11:13:23.732Z"
+    },
+    {
+      "_id": "ord_1796642003671_0602b49f",
+      "orderToken": "6299dd902ecc71a528bd9f699a65caa1",
+      "idempotencyKey": null,
+      "orderNumber": 1086,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Pasta",
+          "price": 250,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 250,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": "pay_test_partial_123",
+      "paidAt": null,
+      "status": "refunded",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "full",
+      "refundedAmount": 250,
+      "creditNoteNumber": "CE-CN/2026-27/000310",
+      "refunds": [
+        {
+          "refundId": "rfnd_mock_1796642003682_whaa8",
+          "reservationId": "resv_1796642003678_9bc90fab5ac6",
+          "amount": 100,
+          "reason": "Partial refund for delayed item",
+          "creditNoteNumber": "CE-CN/2026-27/000309",
+          "status": "processed",
+          "createdAt": "2026-12-07T11:13:23.678Z"
+        },
+        {
+          "refundId": "rfnd_mock_1796642003700_yx1bn",
+          "reservationId": "resv_1796642003697_9a18e1a7d15c",
+          "amount": 150,
+          "reason": "Remaining refund",
+          "creditNoteNumber": "CE-CN/2026-27/000310",
+          "status": "processed",
+          "createdAt": "2026-12-07T11:13:23.697Z"
+        }
+      ],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T11:13:23.671Z",
+          "note": "Order placed"
+        },
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T11:13:23.683Z",
+          "note": "Refund of ₹100 (processed). Credit Note: CE-CN/2026-27/000309. Reason: Partial refund for delayed item"
+        },
+        {
+          "status": "refunded",
+          "timestamp": "2026-12-07T11:13:23.701Z",
+          "note": "Refund of ₹150 (processed). Credit Note: CE-CN/2026-27/000310. Reason: Remaining refund"
+        }
+      ],
+      "createdAt": "2026-12-07T11:13:23.671Z",
+      "updatedAt": "2026-12-07T11:13:23.702Z"
+    },
+    {
+      "_id": "ord_1796642003650_ac0859b2",
+      "orderToken": "3250424d5c9799f320e539137441ca00",
+      "idempotencyKey": null,
+      "orderNumber": 1085,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Avocado Toast",
+          "price": 350,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 350,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": "pay_test_full_refund_123",
+      "paidAt": null,
+      "status": "refunded",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "full",
+      "refundedAmount": 350,
+      "creditNoteNumber": "CE-CN/2026-27/000308",
+      "refunds": [
+        {
+          "refundId": "rfnd_mock_1796642003660_kfl6n",
+          "reservationId": "resv_1796642003657_8bc03a0d0476",
+          "amount": 350,
+          "reason": "Customer requested full cancellation",
+          "creditNoteNumber": "CE-CN/2026-27/000308",
+          "status": "processed",
+          "createdAt": "2026-12-07T11:13:23.657Z"
+        }
+      ],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T11:13:23.650Z",
+          "note": "Order placed"
+        },
+        {
+          "status": "refunded",
+          "timestamp": "2026-12-07T11:13:23.661Z",
+          "note": "Refund of ₹350 (processed). Credit Note: CE-CN/2026-27/000308. Reason: Customer requested full cancellation"
+        }
+      ],
+      "createdAt": "2026-12-07T11:13:23.650Z",
+      "updatedAt": "2026-12-07T11:13:23.662Z"
+    },
+    {
+      "_id": "ord_1796642003640_81b0860f",
+      "orderToken": "7ac4644b29d50c871babe50b49b62351",
+      "idempotencyKey": null,
+      "orderNumber": 1084,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Filter Coffee",
+          "price": 100,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 100,
+      "note": "",
+      "paymentMethod": "cash",
+      "paymentStatus": "pending",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T11:13:23.640Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T11:13:23.640Z",
+      "updatedAt": "2026-12-07T11:13:23.640Z"
+    },
+    {
+      "_id": "ord_1796642003598_60438052",
+      "orderToken": "7652addb5378fb32a919b82d91908482",
+      "idempotencyKey": null,
+      "orderNumber": 1083,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Cold Brew",
+          "price": 200,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 200,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": "pay_test_rbac_1",
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T11:13:23.598Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T11:13:23.598Z",
+      "updatedAt": "2026-12-07T11:13:23.598Z"
+    },
+    {
+      "_id": "ord_1796641977869_afe03708",
+      "orderToken": "f22f75d04a0ceb9a6407f214825f50fe",
+      "idempotencyKey": null,
+      "orderNumber": 1082,
+      "table": 4,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_coldcoffee_4",
+          "name": "Cold Coffee",
+          "price": 210,
+          "qty": 2
+        }
+      ],
+      "subtotal": 420,
+      "tax": 21,
+      "cgst": 10.5,
+      "sgst": 10.5,
+      "total": 441,
+      "note": "",
+      "paymentMethod": "cash",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": "2026-12-07T11:12:57.871Z",
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T11:12:57.869Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T11:12:57.869Z",
+      "updatedAt": "2026-12-07T11:12:57.874Z"
+    },
+    {
+      "_id": "ord_1796641976350_ba96c9aa",
+      "orderToken": "a83700d63633f3a571af31ffbddc9050",
+      "idempotencyKey": "test_idemp_1796641976345",
+      "orderNumber": 1081,
+      "table": 5,
+      "tableSig": "05e6e6440671e104caf18672d68f20a0",
+      "items": [
+        {
+          "itemId": "item_cake_1",
+          "name": "Strawberry Chocolate Cake",
+          "price": 260,
+          "size": "",
+          "qty": 2,
+          "lineTotal": 520
+        }
+      ],
+      "subtotal": 520,
+      "tax": 26,
+      "cgst": 13,
+      "sgst": 13,
+      "total": 546,
+      "note": "",
+      "paymentMethod": "counter",
+      "paymentStatus": "pending",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T11:12:56.350Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T11:12:56.350Z",
+      "updatedAt": "2026-12-07T11:12:56.350Z"
+    },
+    {
+      "_id": "ord_1796633850639_1a4019d7",
+      "orderToken": "5b2a692be59327485651c092bbb01b6c",
+      "idempotencyKey": null,
+      "orderNumber": 1079,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Iced Latte",
+          "price": 180,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 180,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": "pay_hook_failed_123",
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [
+        {
+          "refundId": "rfnd_failed_target_456",
+          "amount": 180,
+          "status": "failed",
+          "createdAt": "2026-12-07T08:57:30.634Z"
+        }
+      ],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:57:30.639Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:57:30.639Z",
+      "updatedAt": "2026-12-07T08:57:30.653Z"
+    },
+    {
+      "_id": "ord_1796633850581_eed87f2c",
+      "orderToken": "8c3384c48aff23f3f4377096c6a97ae1",
+      "idempotencyKey": null,
+      "orderNumber": 1078,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Cheesecake",
+          "price": 220,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 220,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": "pay_webhook_refund_123",
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "full",
+      "refundedAmount": 220,
+      "creditNoteNumber": "CE-CN/2026-27/000307",
+      "refunds": [
+        {
+          "refundId": "rfnd_hook_abc123",
+          "amount": 220,
+          "creditNoteNumber": "CE-CN/2026-27/000307",
+          "status": "processed",
+          "createdAt": "2026-12-07T08:57:30.602Z"
+        }
+      ],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:57:30.581Z",
+          "note": "Order placed"
+        },
+        {
+          "status": "refunded",
+          "note": "Webhook refund.processed: ₹220 credited. Credit Note: CE-CN/2026-27/000307"
+        }
+      ],
+      "createdAt": "2026-12-07T08:57:30.581Z",
+      "updatedAt": "2026-12-07T08:57:30.608Z"
+    },
+    {
+      "_id": "ord_1796633850463_6fa1a70c",
+      "orderToken": "85b69cf19e4a561dbf24e6e5c6a0690b",
+      "idempotencyKey": null,
+      "orderNumber": 1077,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Sandwich",
+          "price": 150,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 150,
+      "note": "",
+      "paymentMethod": "cash",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": null,
+      "status": "refunded",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "full",
+      "refundedAmount": 150,
+      "creditNoteNumber": "CE-CN/2026-27/000306",
+      "refunds": [
+        {
+          "refundId": "rfnd_cash_1796633850536",
+          "reservationId": "resv_1796633850525_56de06cf9c53",
+          "amount": 150,
+          "reason": "Customer requested refund",
+          "creditNoteNumber": "CE-CN/2026-27/000306",
+          "status": "processed",
+          "createdAt": "2026-12-07T08:57:30.525Z"
+        }
+      ],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:57:30.463Z",
+          "note": "Order placed"
+        },
+        {
+          "status": "refunded",
+          "timestamp": "2026-12-07T08:57:30.544Z",
+          "note": "Refund of ₹150 (processed). Credit Note: CE-CN/2026-27/000306. Reason: Customer requested refund"
+        }
+      ],
+      "createdAt": "2026-12-07T08:57:30.463Z",
+      "updatedAt": "2026-12-07T08:57:30.547Z"
+    },
+    {
+      "_id": "ord_1796633850357_2e77682d",
+      "orderToken": "ba2289cbd5508d42dca8b0cd3bda73fa",
+      "idempotencyKey": null,
+      "orderNumber": 1076,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Pasta",
+          "price": 250,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 250,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": "pay_test_partial_123",
+      "paidAt": null,
+      "status": "refunded",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "full",
+      "refundedAmount": 250,
+      "creditNoteNumber": "CE-CN/2026-27/000304",
+      "refunds": [
+        {
+          "refundId": "rfnd_mock_1796633850380_cv83z",
+          "reservationId": "resv_1796633850369_fc25938f05a3",
+          "amount": 100,
+          "reason": "Partial refund for delayed item",
+          "creditNoteNumber": "CE-CN/2026-27/000303",
+          "status": "processed",
+          "createdAt": "2026-12-07T08:57:30.369Z"
+        },
+        {
+          "refundId": "rfnd_mock_1796633850426_p4rj5",
+          "reservationId": "resv_1796633850417_bde1f2d58977",
+          "amount": 150,
+          "reason": "Remaining refund",
+          "creditNoteNumber": "CE-CN/2026-27/000304",
+          "status": "processed",
+          "createdAt": "2026-12-07T08:57:30.417Z"
+        }
+      ],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:57:30.357Z",
+          "note": "Order placed"
+        },
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:57:30.383Z",
+          "note": "Refund of ₹100 (processed). Credit Note: CE-CN/2026-27/000303. Reason: Partial refund for delayed item"
+        },
+        {
+          "status": "refunded",
+          "timestamp": "2026-12-07T08:57:30.435Z",
+          "note": "Refund of ₹150 (processed). Credit Note: CE-CN/2026-27/000304. Reason: Remaining refund"
+        }
+      ],
+      "createdAt": "2026-12-07T08:57:30.357Z",
+      "updatedAt": "2026-12-07T08:57:30.438Z"
+    },
+    {
+      "_id": "ord_1796633850309_49a10b30",
+      "orderToken": "b99196fc798e0ebe9b89a0050bb2f98c",
+      "idempotencyKey": null,
+      "orderNumber": 1075,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Avocado Toast",
+          "price": 350,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 350,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": "pay_test_full_refund_123",
+      "paidAt": null,
+      "status": "refunded",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "full",
+      "refundedAmount": 350,
+      "creditNoteNumber": "CE-CN/2026-27/000302",
+      "refunds": [
+        {
+          "refundId": "rfnd_mock_1796633850334_e5wdx",
+          "reservationId": "resv_1796633850328_e618e441582b",
+          "amount": 350,
+          "reason": "Customer requested full cancellation",
+          "creditNoteNumber": "CE-CN/2026-27/000302",
+          "status": "processed",
+          "createdAt": "2026-12-07T08:57:30.328Z"
+        }
+      ],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:57:30.309Z",
+          "note": "Order placed"
+        },
+        {
+          "status": "refunded",
+          "timestamp": "2026-12-07T08:57:30.337Z",
+          "note": "Refund of ₹350 (processed). Credit Note: CE-CN/2026-27/000302. Reason: Customer requested full cancellation"
+        }
+      ],
+      "createdAt": "2026-12-07T08:57:30.309Z",
+      "updatedAt": "2026-12-07T08:57:30.340Z"
+    },
+    {
+      "_id": "ord_1796633850293_9721a79d",
+      "orderToken": "9f8f8109db4bb71d0ba19c1d586cd0fc",
+      "idempotencyKey": null,
+      "orderNumber": 1074,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Filter Coffee",
+          "price": 100,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 100,
+      "note": "",
+      "paymentMethod": "cash",
+      "paymentStatus": "pending",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:57:30.293Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:57:30.293Z",
+      "updatedAt": "2026-12-07T08:57:30.293Z"
+    },
+    {
+      "_id": "ord_1796633850201_6dcdec63",
+      "orderToken": "0d70956a8f3f527e459968e9a5070318",
+      "idempotencyKey": null,
+      "orderNumber": 1073,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Cold Brew",
+          "price": 200,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 200,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": "pay_test_rbac_1",
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:57:30.201Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:57:30.201Z",
+      "updatedAt": "2026-12-07T08:57:30.201Z"
+    },
+    {
+      "_id": "ord_1796633843729_3bfaf507",
+      "orderToken": "bb323656cd3e6bcffb1925c4e0d93895",
+      "idempotencyKey": null,
+      "orderNumber": 1072,
+      "table": 1,
+      "tableSig": null,
+      "items": [
+        {
+          "item": "item_1796633843690",
+          "name": "Permission Test Coffee",
+          "price": 150,
+          "quantity": 1
+        }
+      ],
+      "subtotal": 150,
+      "tax": 7.5,
+      "cgst": 3.75,
+      "sgst": 3.75,
+      "total": 157.5,
+      "note": "",
+      "paymentMethod": "counter",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": null,
+      "status": "served",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "served",
+          "timestamp": "2026-12-07T08:57:23.729Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:57:23.729Z",
+      "updatedAt": "2026-12-07T08:57:23.729Z"
+    },
+    {
+      "_id": "ord_1796633822689_471e45bd",
+      "orderToken": "edd39abf250a114f07c5d30dcde90ced",
+      "idempotencyKey": null,
+      "orderNumber": 1070,
+      "table": 4,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_coldcoffee_4",
+          "name": "Cold Coffee",
+          "price": 210,
+          "qty": 2
+        }
+      ],
+      "subtotal": 420,
+      "tax": 21,
+      "cgst": 10.5,
+      "sgst": 10.5,
+      "total": 441,
+      "note": "",
+      "paymentMethod": "cash",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": "2026-12-07T08:57:02.691Z",
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:57:02.689Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:57:02.689Z",
+      "updatedAt": "2026-12-07T08:57:02.693Z"
+    },
+    {
+      "_id": "ord_1796633820906_0bc6e14d",
+      "orderToken": "f9393ad7b4363bd0413dd1beacba9e9c",
+      "idempotencyKey": "test_idemp_1796633820902",
+      "orderNumber": 1069,
+      "table": 5,
+      "tableSig": "05e6e6440671e104caf18672d68f20a0",
+      "items": [
+        {
+          "itemId": "item_cake_1",
+          "name": "Strawberry Chocolate Cake",
+          "price": 260,
+          "size": "",
+          "qty": 2,
+          "lineTotal": 520
+        }
+      ],
+      "subtotal": 520,
+      "tax": 26,
+      "cgst": 13,
+      "sgst": 13,
+      "total": 546,
+      "note": "",
+      "paymentMethod": "counter",
+      "paymentStatus": "pending",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:57:00.906Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:57:00.906Z",
+      "updatedAt": "2026-12-07T08:57:00.906Z"
+    },
+    {
+      "_id": "ord_1796633272900_7b4b370d",
+      "orderToken": "6fd217836af6dbff11be7af8b2ba6298",
+      "idempotencyKey": null,
+      "orderNumber": 1068,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Iced Latte",
+          "price": 180,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 180,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": "pay_hook_failed_123",
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [
+        {
+          "refundId": "rfnd_failed_target_456",
+          "amount": 180,
+          "status": "failed",
+          "createdAt": "2026-12-07T08:47:52.897Z"
+        }
+      ],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:47:52.900Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:47:52.900Z",
+      "updatedAt": "2026-12-07T08:47:52.907Z"
+    },
+    {
+      "_id": "ord_1796633272867_ec064e81",
+      "orderToken": "4c51c94db7cb07c550e2eba67151373e",
+      "idempotencyKey": null,
+      "orderNumber": 1067,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Cheesecake",
+          "price": 220,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 220,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": "pay_webhook_refund_123",
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "full",
+      "refundedAmount": 220,
+      "creditNoteNumber": "CE-CN/2026-27/000301",
+      "refunds": [
+        {
+          "refundId": "rfnd_hook_abc123",
+          "amount": 220,
+          "creditNoteNumber": "CE-CN/2026-27/000301",
+          "status": "processed",
+          "createdAt": "2026-12-07T08:47:52.877Z"
+        }
+      ],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:47:52.867Z",
+          "note": "Order placed"
+        },
+        {
+          "status": "refunded",
+          "note": "Webhook refund.processed: ₹220 credited. Credit Note: CE-CN/2026-27/000301"
+        }
+      ],
+      "createdAt": "2026-12-07T08:47:52.867Z",
+      "updatedAt": "2026-12-07T08:47:52.879Z"
+    },
+    {
+      "_id": "ord_1796633272826_9d3d89fb",
+      "orderToken": "d2e986f2b686081bc7c2fc36241256c5",
+      "idempotencyKey": null,
+      "orderNumber": 1066,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Sandwich",
+          "price": 150,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 150,
+      "note": "",
+      "paymentMethod": "cash",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "full",
+      "refundedAmount": 150,
+      "creditNoteNumber": "CE-CN/2026-27/000300",
+      "refunds": [
+        {
+          "refundId": "rfnd_cash_1796633272846",
+          "amount": 150,
+          "reason": "Customer requested refund",
+          "creditNoteNumber": "CE-CN/2026-27/000300",
+          "status": "processed",
+          "createdAt": "2026-12-07T08:47:52.846Z"
+        }
+      ],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:47:52.826Z",
+          "note": "Order placed"
+        },
+        {
+          "status": "refunded",
+          "note": "Refund of ₹150 processed (full). Credit Note: CE-CN/2026-27/000300. Reason: N/A"
+        }
+      ],
+      "createdAt": "2026-12-07T08:47:52.826Z",
+      "updatedAt": "2026-12-07T08:47:52.848Z"
+    },
+    {
+      "_id": "ord_1796633272784_b888d83d",
+      "orderToken": "6a087b4261ff6c30d1853660e60a05e8",
+      "idempotencyKey": null,
+      "orderNumber": 1065,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Pasta",
+          "price": 250,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 250,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": "pay_test_partial_123",
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "full",
+      "refundedAmount": 250,
+      "creditNoteNumber": "CE-CN/2026-27/000299",
+      "refunds": [
+        {
+          "refundId": "rfnd_mock_1796633272797_s560z",
+          "amount": 100,
+          "reason": "Partial refund for delayed item",
+          "creditNoteNumber": "CE-CN/2026-27/000298",
+          "status": "processed",
+          "createdAt": "2026-12-07T08:47:52.797Z"
+        },
+        {
+          "refundId": "rfnd_mock_1796633272814_fpleh",
+          "amount": 150,
+          "reason": "Remaining refund",
+          "creditNoteNumber": "CE-CN/2026-27/000299",
+          "status": "processed",
+          "createdAt": "2026-12-07T08:47:52.814Z"
+        }
+      ],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:47:52.785Z",
+          "note": "Order placed"
+        },
+        {
+          "status": "new",
+          "note": "Refund of ₹100 processed (partial). Credit Note: CE-CN/2026-27/000298. Reason: Partial refund for delayed item"
+        },
+        {
+          "status": "refunded",
+          "note": "Refund of ₹150 processed (full). Credit Note: CE-CN/2026-27/000299. Reason: Remaining refund"
+        }
+      ],
+      "createdAt": "2026-12-07T08:47:52.785Z",
+      "updatedAt": "2026-12-07T08:47:52.817Z"
+    },
+    {
+      "_id": "ord_1796633272748_cb8d9d28",
+      "orderToken": "7791eadb81319e2704e9708d76c8759e",
+      "idempotencyKey": null,
+      "orderNumber": 1064,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Avocado Toast",
+          "price": 350,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 350,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": "pay_test_full_refund_123",
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "full",
+      "refundedAmount": 350,
+      "creditNoteNumber": "CE-CN/2026-27/000297",
+      "refunds": [
+        {
+          "refundId": "rfnd_mock_1796633272763_ki4mm",
+          "amount": 350,
+          "reason": "Customer requested full cancellation",
+          "creditNoteNumber": "CE-CN/2026-27/000297",
+          "status": "processed",
+          "createdAt": "2026-12-07T08:47:52.763Z"
+        }
+      ],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:47:52.748Z",
+          "note": "Order placed"
+        },
+        {
+          "status": "refunded",
+          "note": "Refund of ₹350 processed (full). Credit Note: CE-CN/2026-27/000297. Reason: Customer requested full cancellation"
+        }
+      ],
+      "createdAt": "2026-12-07T08:47:52.748Z",
+      "updatedAt": "2026-12-07T08:47:52.766Z"
+    },
+    {
+      "_id": "ord_1796633272735_4fc13399",
+      "orderToken": "f3884f418d1903bfe4463951e5817556",
+      "idempotencyKey": null,
+      "orderNumber": 1063,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Filter Coffee",
+          "price": 100,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 100,
+      "note": "",
+      "paymentMethod": "cash",
+      "paymentStatus": "pending",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:47:52.735Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:47:52.735Z",
+      "updatedAt": "2026-12-07T08:47:52.735Z"
+    },
+    {
+      "_id": "ord_1796633272660_3903f696",
+      "orderToken": "9ea5474597488f44ec899e578c488be0",
+      "idempotencyKey": null,
+      "orderNumber": 1062,
+      "table": null,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_1",
+          "name": "Cold Brew",
+          "price": 200,
+          "quantity": 1
+        }
+      ],
+      "subtotal": null,
+      "tax": null,
+      "cgst": null,
+      "sgst": null,
+      "total": 200,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": "pay_test_rbac_1",
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:47:52.660Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:47:52.660Z",
+      "updatedAt": "2026-12-07T08:47:52.660Z"
+    },
+    {
+      "_id": "ord_1796632882396_c790b27a",
+      "orderToken": "eed754f3441d500c837cd21f182aac58",
+      "idempotencyKey": null,
+      "orderNumber": 1061,
+      "table": 4,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_coldcoffee_4",
+          "name": "Cold Coffee",
+          "price": 210,
+          "qty": 2
+        }
+      ],
+      "subtotal": 420,
+      "tax": 21,
+      "cgst": 10.5,
+      "sgst": 10.5,
+      "total": 441,
+      "note": "",
+      "paymentMethod": "cash",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": "2026-12-07T08:41:22.397Z",
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:41:22.396Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:41:22.396Z",
+      "updatedAt": "2026-12-07T08:41:22.400Z"
+    },
+    {
+      "_id": "ord_1796632880630_c025103f",
+      "orderToken": "0545118719766a213ec6b9b679914e73",
+      "idempotencyKey": "test_idemp_1796632880627",
+      "orderNumber": 1060,
+      "table": 5,
+      "tableSig": "05e6e6440671e104caf18672d68f20a0",
+      "items": [
+        {
+          "itemId": "item_cake_1",
+          "name": "Strawberry Chocolate Cake",
+          "price": 260,
+          "size": "",
+          "qty": 2,
+          "lineTotal": 520
+        }
+      ],
+      "subtotal": 520,
+      "tax": 26,
+      "cgst": 13,
+      "sgst": 13,
+      "total": 546,
+      "note": "",
+      "paymentMethod": "counter",
+      "paymentStatus": "pending",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:41:20.630Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:41:20.630Z",
+      "updatedAt": "2026-12-07T08:41:20.630Z"
+    },
+    {
+      "_id": "ord_1796632756151_24f1e52b",
+      "orderToken": "tok_webhook_1796632756146",
+      "idempotencyKey": null,
+      "orderNumber": 1058,
+      "table": 38,
+      "tableSig": null,
+      "items": [
+        {
+          "name": "Green Tea",
+          "price": 100,
+          "qty": 1
+        }
+      ],
+      "subtotal": 100,
+      "tax": 5,
+      "cgst": 2.5,
+      "sgst": 2.5,
+      "total": 105,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "pending",
+      "razorpayOrderId": "order_sim_webhook_1796632756146",
+      "razorpayPaymentId": null,
+      "paidAt": null,
+      "status": "payment_pending",
+      "isTest": true,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "payment_pending",
+          "timestamp": "2026-12-07T08:39:16.151Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:39:16.151Z",
+      "updatedAt": "2026-12-07T08:39:16.151Z"
+    },
+    {
+      "_id": "ord_1796632756137_7bbec2f0",
+      "orderToken": "tok_inflight_1796632756130",
+      "idempotencyKey": null,
+      "orderNumber": 1057,
+      "table": 37,
+      "tableSig": null,
+      "items": [
+        {
+          "name": "Americano",
+          "price": 140,
+          "qty": 1
+        }
+      ],
+      "subtotal": 140,
+      "tax": 7,
+      "cgst": 3.5,
+      "sgst": 3.5,
+      "total": 147,
+      "note": "",
+      "paymentMethod": "upi",
+      "paymentStatus": "pending",
+      "razorpayOrderId": "order_sim_inflight_1796632756130",
+      "razorpayPaymentId": null,
+      "paidAt": null,
+      "status": "payment_pending",
+      "isTest": true,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "payment_pending",
+          "timestamp": "2026-12-07T08:39:16.137Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:39:16.137Z",
+      "updatedAt": "2026-12-07T08:39:16.137Z"
+    },
+    {
+      "_id": "ord_1796632756096_2396d286",
+      "orderToken": "tok_create_block_1796632756092",
+      "idempotencyKey": null,
+      "orderNumber": 1056,
+      "table": 35,
+      "tableSig": null,
+      "items": [
+        {
+          "name": "Espresso",
+          "price": 120,
+          "qty": 1
+        }
+      ],
+      "subtotal": 120,
+      "tax": 6,
+      "cgst": 3,
+      "sgst": 3,
+      "total": 126,
+      "note": "",
+      "paymentMethod": "counter",
+      "paymentStatus": "pending",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": null,
+      "status": "new",
+      "isTest": true,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:39:16.096Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:39:16.096Z",
+      "updatedAt": "2026-12-07T08:39:16.096Z"
+    },
+    {
+      "_id": "ord_1796632741985_641156a5",
+      "orderToken": "7d0505579389929ee554d194dab93ece",
+      "idempotencyKey": null,
+      "orderNumber": 1055,
+      "table": 4,
+      "tableSig": null,
+      "items": [
+        {
+          "itemId": "item_coldcoffee_4",
+          "name": "Cold Coffee",
+          "price": 210,
+          "qty": 2
+        }
+      ],
+      "subtotal": 420,
+      "tax": 21,
+      "cgst": 10.5,
+      "sgst": 10.5,
+      "total": 441,
+      "note": "",
+      "paymentMethod": "cash",
+      "paymentStatus": "paid",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": "2026-12-07T08:39:01.987Z",
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:39:01.985Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:39:01.985Z",
+      "updatedAt": "2026-12-07T08:39:01.989Z"
+    },
+    {
+      "_id": "ord_1796632739102_a05760b0",
+      "orderToken": "f5a37558d3ed9f72dca7445b63f8e683",
+      "idempotencyKey": "test_idemp_1796632739099",
+      "orderNumber": 1054,
+      "table": 5,
+      "tableSig": "05e6e6440671e104caf18672d68f20a0",
+      "items": [
+        {
+          "itemId": "item_cake_1",
+          "name": "Strawberry Chocolate Cake",
+          "price": 260,
+          "size": "",
+          "qty": 2,
+          "lineTotal": 520
+        }
+      ],
+      "subtotal": 520,
+      "tax": 26,
+      "cgst": 13,
+      "sgst": 13,
+      "total": 546,
+      "note": "",
+      "paymentMethod": "counter",
+      "paymentStatus": "pending",
+      "razorpayOrderId": null,
+      "razorpayPaymentId": null,
+      "paidAt": null,
+      "status": "new",
+      "isTest": false,
+      "invoiceNumber": null,
+      "refundStatus": "none",
+      "refundedAmount": 0,
+      "creditNoteNumber": null,
+      "refunds": [],
+      "statusHistory": [
+        {
+          "status": "new",
+          "timestamp": "2026-12-07T08:38:59.102Z",
+          "note": "Order placed"
+        }
+      ],
+      "createdAt": "2026-12-07T08:38:59.102Z",
+      "updatedAt": "2026-12-07T08:38:59.102Z"
+    },
     {
       "_id": "ord_1794774488163_af3b9005",
       "orderToken": "8365b8cdd7020772771ad65308314af8",
@@ -1022,8 +2791,8 @@
     "acceptingOrders": true,
     "cafeName": "Café Emerald",
     "tagline": "Artisanal Coffee & Gourmet Bakery",
-    "gstin": "",
-    "fssai": "",
+    "gstin": "27AAAAA0000A1Z5",
+    "fssai": "11522018000452",
     "address": "Ground Floor, MG Road, Pune",
     "phone": "+91 98765 43210",
     "currency": "INR",
@@ -1031,11 +2800,1469 @@
     "cgstRate": 2.5,
     "sgstRate": 2.5,
     "totalTables": 20,
-    "updatedAt": "2026-11-15T20:28:19.401Z",
-    "updatedBy": "admin",
-    "onlinePaymentEnabled": true
+    "updatedAt": "2026-12-07T11:13:18.924Z",
+    "updatedBy": "owner@cafeemerald.com",
+    "onlinePaymentEnabled": true,
+    "businessName": "Café Emerald Grand",
+    "requirePaymentBeforeKds": false,
+    "maxOpenOrdersPerTable": 4
   },
   "auditLogs": [
+    {
+      "_id": "audit_1796642008636_0927i",
+      "userId": "usr_test_admin",
+      "userEmail": "admin@cafeemerald.com",
+      "userRole": "owner",
+      "action": "order_marked_paid",
+      "entity": "Order",
+      "entityId": "ord_1796642008578_cd35241f",
+      "details": {
+        "paymentMethod": "cash",
+        "total": 546
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:28.636Z"
+    },
+    {
+      "_id": "audit_1796642008612_05p8v",
+      "userId": "usr_test_admin",
+      "userEmail": "admin@cafeemerald.com",
+      "userRole": "owner",
+      "action": "order_status_updated",
+      "entity": "Order",
+      "entityId": "ord_1796642008578_cd35241f",
+      "details": {
+        "from": "new",
+        "to": "preparing",
+        "orderNumber": 1090
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:28.612Z"
+    },
+    {
+      "_id": "audit_1796642008469_m5g08",
+      "userId": "usr_test_admin",
+      "userEmail": "admin@cafeemerald.com",
+      "userRole": "owner",
+      "action": "staff_login",
+      "entity": "User",
+      "entityId": "usr_test_admin",
+      "details": {
+        "role": "owner"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:28.469Z"
+    },
+    {
+      "_id": "audit_1796642003778_kbcy6",
+      "userId": "razorpay_webhook",
+      "userEmail": "webhook@razorpay.com",
+      "userRole": "webhook",
+      "action": "refund_failed_webhook",
+      "entity": "Order",
+      "entityId": "ord_1796642003766_e3544f5f",
+      "details": {
+        "refundId": "rfnd_failed_target_456",
+        "paymentId": "pay_hook_failed_123"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:23.778Z"
+    },
+    {
+      "_id": "audit_1796642003753_9d7sa",
+      "userId": "razorpay_webhook",
+      "userEmail": "webhook@razorpay.com",
+      "userRole": "webhook",
+      "action": "refund_processed_webhook",
+      "entity": "Order",
+      "entityId": "ord_1796642003744_7a707592",
+      "details": {
+        "refundId": "rfnd_hook_abc123",
+        "paymentId": "pay_webhook_refund_123",
+        "amount": 220,
+        "creditNoteNumber": "CE-CN/2026-27/000313",
+        "refundStatus": "full"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:23.753Z"
+    },
+    {
+      "_id": "audit_1796642003734_ixpux",
+      "userId": "usr_owner_refund_1796642003591",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "ORDER_REFUNDED",
+      "entity": "Order",
+      "entityId": "ord_1796642003709_8328fcb6",
+      "details": {
+        "refundId": "rfnd_cash_1796642003730",
+        "amount": 150,
+        "previouslyRefunded": 0,
+        "newRefundedTotal": 150,
+        "refundStatus": "full",
+        "creditNoteNumber": "CE-CN/2026-27/000312",
+        "reason": "Customer requested refund"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:23.734Z"
+    },
+    {
+      "_id": "audit_1796642003704_bpivv",
+      "userId": "usr_owner_refund_1796642003591",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "ORDER_REFUNDED",
+      "entity": "Order",
+      "entityId": "ord_1796642003671_0602b49f",
+      "details": {
+        "refundId": "rfnd_mock_1796642003700_yx1bn",
+        "amount": 150,
+        "previouslyRefunded": 100,
+        "newRefundedTotal": 250,
+        "refundStatus": "full",
+        "creditNoteNumber": "CE-CN/2026-27/000310",
+        "reason": "Remaining refund"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:23.704Z"
+    },
+    {
+      "_id": "audit_1796642003688_2nl7z",
+      "userId": "usr_owner_refund_1796642003591",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "ORDER_REFUNDED",
+      "entity": "Order",
+      "entityId": "ord_1796642003671_0602b49f",
+      "details": {
+        "refundId": "rfnd_mock_1796642003682_whaa8",
+        "amount": 100,
+        "previouslyRefunded": 0,
+        "newRefundedTotal": 100,
+        "refundStatus": "partial",
+        "creditNoteNumber": "CE-CN/2026-27/000309",
+        "reason": "Partial refund for delayed item"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:23.688Z"
+    },
+    {
+      "_id": "audit_1796642003665_6wi95",
+      "userId": "usr_owner_refund_1796642003591",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "ORDER_REFUNDED",
+      "entity": "Order",
+      "entityId": "ord_1796642003650_ac0859b2",
+      "details": {
+        "refundId": "rfnd_mock_1796642003660_kfl6n",
+        "amount": 350,
+        "previouslyRefunded": 0,
+        "newRefundedTotal": 350,
+        "refundStatus": "full",
+        "creditNoteNumber": "CE-CN/2026-27/000308",
+        "reason": "Customer requested full cancellation"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:23.665Z"
+    },
+    {
+      "_id": "audit_1796641998991_s0jxr",
+      "userId": "usr_owner_test_1796641998784",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "ORDER_DELETED",
+      "entity": "Order",
+      "entityId": "ord_1796641998978_1e6eae65",
+      "details": {
+        "orderId": "ord_1796641998978_1e6eae65",
+        "orderNumber": 1083,
+        "isTest": true,
+        "total": 157.5
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:18.991Z"
+    },
+    {
+      "_id": "audit_1796641998958_lvh49",
+      "userId": "usr_staff_test_1796641998784",
+      "userEmail": "staff@cafeemerald.com",
+      "userRole": "staff",
+      "action": "item_availability_toggled",
+      "entity": "Item",
+      "entityId": "item_1796641998936",
+      "details": {
+        "isAvailable": false
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:18.958Z"
+    },
+    {
+      "_id": "audit_1796641998926_cqxu9",
+      "userId": "usr_owner_test_1796641998784",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "settings_updated",
+      "entity": "Settings",
+      "entityId": "global_settings",
+      "details": {
+        "acceptingOrders": true,
+        "businessName": "Café Emerald Grand",
+        "gstin": "27ABCDE1234F1Z5",
+        "fssai": "11522000000000",
+        "address": "Heritage Lane, Pune",
+        "cgstRate": 2.5,
+        "sgstRate": 2.5,
+        "maxOpenOrdersPerTable": 4,
+        "requirePaymentBeforeKds": false,
+        "onlinePaymentEnabled": true
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:18.926Z"
+    },
+    {
+      "_id": "audit_1796641998870_j351a",
+      "userId": "usr_staff_test_1796641998784",
+      "userEmail": "staff@cafeemerald.com",
+      "userRole": "staff",
+      "action": "settings_updated",
+      "entity": "Settings",
+      "entityId": "global_settings",
+      "details": {
+        "acceptingOrders": false
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:18.870Z"
+    },
+    {
+      "_id": "audit_1796641995379_9i1b3",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641995344_2aaf6e7b",
+      "details": {
+        "razorpayOrderId": "order_atomic_20_1796641995338",
+        "razorpayPaymentId": "pay_v_20_1796641995347",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:15.379Z"
+    },
+    {
+      "_id": "audit_1796641995317_iu59n",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641995301_71299e4f",
+      "details": {
+        "razorpayOrderId": "order_atomic_19_1796641995296",
+        "razorpayPaymentId": "pay_v_19_1796641995303",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:15.317Z"
+    },
+    {
+      "_id": "audit_1796641995274_m6pnv",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641995249_6ea7d0dc",
+      "details": {
+        "razorpayOrderId": "order_atomic_18_1796641995241",
+        "razorpayPaymentId": "pay_v_18_1796641995252",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:15.274Z"
+    },
+    {
+      "_id": "audit_1796641995217_1ckvr",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641995193_5d490899",
+      "details": {
+        "razorpayOrderId": "order_atomic_17_1796641995187",
+        "razorpayPaymentId": "pay_v_17_1796641995196",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:15.217Z"
+    },
+    {
+      "_id": "audit_1796641995154_mbel5",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641995120_bea390be",
+      "details": {
+        "razorpayOrderId": "order_atomic_16_1796641995112",
+        "razorpayPaymentId": "pay_v_16_1796641995122",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:15.154Z"
+    },
+    {
+      "_id": "audit_1796641995090_uthi8",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641995068_796eda09",
+      "details": {
+        "razorpayOrderId": "order_atomic_15_1796641995060",
+        "razorpayPaymentId": "pay_v_15_1796641995070",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:15.090Z"
+    },
+    {
+      "_id": "audit_1796641995031_8nnh5",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641994943_95ae1ab6",
+      "details": {
+        "razorpayOrderId": "order_atomic_14_1796641994921",
+        "razorpayPaymentId": "pay_v_14_1796641994954",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:15.031Z"
+    },
+    {
+      "_id": "audit_1796641994875_z9joc",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641994850_a78c91bc",
+      "details": {
+        "razorpayOrderId": "order_atomic_13_1796641994842",
+        "razorpayPaymentId": "pay_v_13_1796641994853",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:14.875Z"
+    },
+    {
+      "_id": "audit_1796641994819_qqbv6",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641994793_a75519e5",
+      "details": {
+        "razorpayOrderId": "order_atomic_12_1796641994783",
+        "razorpayPaymentId": "pay_v_12_1796641994796",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:14.819Z"
+    },
+    {
+      "_id": "audit_1796641994751_mf0y2",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641994717_51702a79",
+      "details": {
+        "razorpayOrderId": "order_atomic_11_1796641994708",
+        "razorpayPaymentId": "pay_v_11_1796641994722",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:14.751Z"
+    },
+    {
+      "_id": "audit_1796641994682_da21o",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641994658_bec29867",
+      "details": {
+        "razorpayOrderId": "order_atomic_10_1796641994652",
+        "razorpayPaymentId": "pay_v_10_1796641994661",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:14.682Z"
+    },
+    {
+      "_id": "audit_1796641994625_ow4ri",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641994601_5d7ef60c",
+      "details": {
+        "razorpayOrderId": "order_atomic_9_1796641994594",
+        "razorpayPaymentId": "pay_v_9_1796641994605",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:14.625Z"
+    },
+    {
+      "_id": "audit_1796641994575_slo6z",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641994557_e6b11373",
+      "details": {
+        "razorpayOrderId": "order_atomic_8_1796641994553",
+        "razorpayPaymentId": "pay_v_8_1796641994560",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:14.575Z"
+    },
+    {
+      "_id": "audit_1796641994528_6fmlh",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641994499_523f9a2b",
+      "details": {
+        "razorpayOrderId": "order_atomic_7_1796641994494",
+        "razorpayPaymentId": "pay_v_7_1796641994502",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:14.528Z"
+    },
+    {
+      "_id": "audit_1796641994483_0atmy",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641994474_6e86a1eb",
+      "details": {
+        "razorpayOrderId": "order_atomic_6_1796641994469",
+        "razorpayPaymentId": "pay_v_6_1796641994475",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:14.483Z"
+    },
+    {
+      "_id": "audit_1796641994458_9k1k6",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641994446_310e10e8",
+      "details": {
+        "razorpayOrderId": "order_atomic_5_1796641994442",
+        "razorpayPaymentId": "pay_v_5_1796641994447",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:14.458Z"
+    },
+    {
+      "_id": "audit_1796641994433_mvffl",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641994424_13230d93",
+      "details": {
+        "razorpayOrderId": "order_atomic_4_1796641994421",
+        "razorpayPaymentId": "pay_v_4_1796641994425",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:14.433Z"
+    },
+    {
+      "_id": "audit_1796641994414_wxml2",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641994406_95d99220",
+      "details": {
+        "razorpayOrderId": "order_atomic_3_1796641994404",
+        "razorpayPaymentId": "pay_v_3_1796641994406",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:14.414Z"
+    },
+    {
+      "_id": "audit_1796641994395_kfvpn",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641994387_4d1a6986",
+      "details": {
+        "razorpayOrderId": "order_atomic_2_1796641994385",
+        "razorpayPaymentId": "pay_v_2_1796641994388",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:14.395Z"
+    },
+    {
+      "_id": "audit_1796641994375_tev84",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641994365_56055450",
+      "details": {
+        "razorpayOrderId": "order_atomic_1_1796641994362",
+        "razorpayPaymentId": "pay_v_1_1796641994366",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:14.375Z"
+    },
+    {
+      "_id": "audit_1796641989140_cpkfw",
+      "userId": "razorpay_webhook",
+      "userEmail": "webhook@razorpay.com",
+      "userRole": "webhook",
+      "action": "order_paid_webhook",
+      "entity": "Order",
+      "entityId": "ord_1796641989119_f7c1b102",
+      "details": {
+        "razorpayOrderId": "order_sim_webhook_1796641989113",
+        "razorpayPaymentId": "pay_sim_wh_1796641989113",
+        "amount": 105
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:09.140Z"
+    },
+    {
+      "_id": "audit_1796641989087_9vso3",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796641989071_de3f3a9b",
+      "details": {
+        "razorpayOrderId": "order_sim_inflight_1796641989068",
+        "razorpayPaymentId": "pay_sim_success_1796641989076",
+        "amount": 147
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T11:13:09.087Z"
+    },
+    {
+      "_id": "audit_1796641977149_o6eyj",
+      "userId": "usr_admin_1",
+      "userEmail": "admin@cafeemerald.com",
+      "userRole": "owner",
+      "action": "item_created",
+      "entity": "Item",
+      "entityId": "item_1796641977046",
+      "details": {
+        "name": "Artisanal Cinnamon Roll"
+      },
+      "ip": "",
+      "timestamp": "2026-12-07T11:12:57.149Z"
+    },
+    {
+      "_id": "audit_1796633925641_97oib",
+      "userId": "razorpay_webhook",
+      "userEmail": "webhook@razorpay.com",
+      "userRole": "webhook",
+      "action": "order_paid_webhook",
+      "entity": "Order",
+      "entityId": "ord_1796633925621_493dbf47",
+      "details": {
+        "razorpayOrderId": "order_atomic_1_1796633925616",
+        "razorpayPaymentId": "pay_wh_1_1796633925622",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:58:45.641Z"
+    },
+    {
+      "_id": "audit_1796633855712_k53gs",
+      "userId": "usr_test_admin",
+      "userEmail": "admin@cafeemerald.com",
+      "userRole": "owner",
+      "action": "order_marked_paid",
+      "entity": "Order",
+      "entityId": "ord_1796633855622_defe5eae",
+      "details": {
+        "paymentMethod": "cash",
+        "total": 546
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:57:35.712Z"
+    },
+    {
+      "_id": "audit_1796633855675_vj0rd",
+      "userId": "usr_test_admin",
+      "userEmail": "admin@cafeemerald.com",
+      "userRole": "owner",
+      "action": "order_status_updated",
+      "entity": "Order",
+      "entityId": "ord_1796633855622_defe5eae",
+      "details": {
+        "from": "new",
+        "to": "preparing",
+        "orderNumber": 1080
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:57:35.675Z"
+    },
+    {
+      "_id": "audit_1796633855432_u9b22",
+      "userId": "usr_test_admin",
+      "userEmail": "admin@cafeemerald.com",
+      "userRole": "owner",
+      "action": "staff_login",
+      "entity": "User",
+      "entityId": "usr_test_admin",
+      "details": {
+        "role": "owner"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:57:35.432Z"
+    },
+    {
+      "_id": "audit_1796633850658_gptuc",
+      "userId": "razorpay_webhook",
+      "userEmail": "webhook@razorpay.com",
+      "userRole": "webhook",
+      "action": "refund_failed_webhook",
+      "entity": "Order",
+      "entityId": "ord_1796633850639_1a4019d7",
+      "details": {
+        "refundId": "rfnd_failed_target_456",
+        "paymentId": "pay_hook_failed_123"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:57:30.658Z"
+    },
+    {
+      "_id": "audit_1796633850615_gnvbw",
+      "userId": "razorpay_webhook",
+      "userEmail": "webhook@razorpay.com",
+      "userRole": "webhook",
+      "action": "refund_processed_webhook",
+      "entity": "Order",
+      "entityId": "ord_1796633850581_eed87f2c",
+      "details": {
+        "refundId": "rfnd_hook_abc123",
+        "paymentId": "pay_webhook_refund_123",
+        "amount": 220,
+        "creditNoteNumber": "CE-CN/2026-27/000307",
+        "refundStatus": "full"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:57:30.615Z"
+    },
+    {
+      "_id": "audit_1796633850553_sgdpn",
+      "userId": "usr_owner_refund_1796633850181",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "ORDER_REFUNDED",
+      "entity": "Order",
+      "entityId": "ord_1796633850463_6fa1a70c",
+      "details": {
+        "refundId": "rfnd_cash_1796633850536",
+        "amount": 150,
+        "previouslyRefunded": 0,
+        "newRefundedTotal": 150,
+        "refundStatus": "full",
+        "creditNoteNumber": "CE-CN/2026-27/000306",
+        "reason": "Customer requested refund"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:57:30.553Z"
+    },
+    {
+      "_id": "audit_1796633850446_xq7z2",
+      "userId": "usr_owner_refund_1796633850181",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "ORDER_REFUNDED",
+      "entity": "Order",
+      "entityId": "ord_1796633850357_2e77682d",
+      "details": {
+        "refundId": "rfnd_mock_1796633850426_p4rj5",
+        "amount": 150,
+        "previouslyRefunded": 100,
+        "newRefundedTotal": 250,
+        "refundStatus": "full",
+        "creditNoteNumber": "CE-CN/2026-27/000304",
+        "reason": "Remaining refund"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:57:30.446Z"
+    },
+    {
+      "_id": "audit_1796633850393_x42pl",
+      "userId": "usr_owner_refund_1796633850181",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "ORDER_REFUNDED",
+      "entity": "Order",
+      "entityId": "ord_1796633850357_2e77682d",
+      "details": {
+        "refundId": "rfnd_mock_1796633850380_cv83z",
+        "amount": 100,
+        "previouslyRefunded": 0,
+        "newRefundedTotal": 100,
+        "refundStatus": "partial",
+        "creditNoteNumber": "CE-CN/2026-27/000303",
+        "reason": "Partial refund for delayed item"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:57:30.393Z"
+    },
+    {
+      "_id": "audit_1796633850345_1lxk2",
+      "userId": "usr_owner_refund_1796633850181",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "ORDER_REFUNDED",
+      "entity": "Order",
+      "entityId": "ord_1796633850309_49a10b30",
+      "details": {
+        "refundId": "rfnd_mock_1796633850334_e5wdx",
+        "amount": 350,
+        "previouslyRefunded": 0,
+        "newRefundedTotal": 350,
+        "refundStatus": "full",
+        "creditNoteNumber": "CE-CN/2026-27/000302",
+        "reason": "Customer requested full cancellation"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:57:30.345Z"
+    },
+    {
+      "_id": "audit_1796633843711_yud2m",
+      "userId": "usr_staff_test_1796633843498",
+      "userEmail": "staff@cafeemerald.com",
+      "userRole": "staff",
+      "action": "item_availability_toggled",
+      "entity": "Item",
+      "entityId": "item_1796633843690",
+      "details": {
+        "isAvailable": false
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:57:23.711Z"
+    },
+    {
+      "_id": "audit_1796633843680_mawzk",
+      "userId": "usr_owner_test_1796633843498",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "settings_updated",
+      "entity": "Settings",
+      "entityId": "global_settings",
+      "details": {
+        "acceptingOrders": true,
+        "businessName": "Café Emerald Grand",
+        "gstin": "27ABCDE1234F1Z5",
+        "fssai": "11522000000000",
+        "address": "Heritage Lane, Pune",
+        "cgstRate": 2.5,
+        "sgstRate": 2.5,
+        "maxOpenOrdersPerTable": 4,
+        "requirePaymentBeforeKds": false,
+        "onlinePaymentEnabled": true
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:57:23.680Z"
+    },
+    {
+      "_id": "audit_1796633843597_5skzc",
+      "userId": "usr_staff_test_1796633843498",
+      "userEmail": "staff@cafeemerald.com",
+      "userRole": "staff",
+      "action": "settings_updated",
+      "entity": "Settings",
+      "entityId": "global_settings",
+      "details": {
+        "acceptingOrders": false
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:57:23.597Z"
+    },
+    {
+      "_id": "audit_1796633840260_yq7q7",
+      "userId": "razorpay_webhook",
+      "userEmail": "webhook@razorpay.com",
+      "userRole": "webhook",
+      "action": "order_paid_webhook",
+      "entity": "Order",
+      "entityId": "ord_1796633840242_963fb1ce",
+      "details": {
+        "razorpayOrderId": "order_atomic_1_1796633840239",
+        "razorpayPaymentId": "pay_wh_1_1796633840244",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:57:20.260Z"
+    },
+    {
+      "_id": "audit_1796633835071_hpoxg",
+      "userId": "razorpay_webhook",
+      "userEmail": "webhook@razorpay.com",
+      "userRole": "webhook",
+      "action": "order_paid_webhook",
+      "entity": "Order",
+      "entityId": "ord_1796633835059_08af7daf",
+      "details": {
+        "razorpayOrderId": "order_sim_webhook_1796633835056",
+        "razorpayPaymentId": "pay_sim_wh_1796633835056",
+        "amount": 105
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:57:15.071Z"
+    },
+    {
+      "_id": "audit_1796633835039_7hjy0",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796633835020_110176e7",
+      "details": {
+        "razorpayOrderId": "order_sim_inflight_1796633835014",
+        "razorpayPaymentId": "pay_sim_success_1796633835026",
+        "amount": 147
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:57:15.039Z"
+    },
+    {
+      "_id": "audit_1796633821932_pw9bl",
+      "userId": "usr_admin_1",
+      "userEmail": "admin@cafeemerald.com",
+      "userRole": "owner",
+      "action": "item_created",
+      "entity": "Item",
+      "entityId": "item_1796633821782",
+      "details": {
+        "name": "Artisanal Cinnamon Roll"
+      },
+      "ip": "",
+      "timestamp": "2026-12-07T08:57:01.933Z"
+    },
+    {
+      "_id": "audit_1796633278269_a0ngf",
+      "userId": "usr_test_admin",
+      "userEmail": "admin@cafeemerald.com",
+      "userRole": "owner",
+      "action": "order_marked_paid",
+      "entity": "Order",
+      "entityId": "ord_1796633278197_cb420f99",
+      "details": {
+        "paymentMethod": "cash",
+        "total": 546
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:47:58.269Z"
+    },
+    {
+      "_id": "audit_1796633278242_qqrhz",
+      "userId": "usr_test_admin",
+      "userEmail": "admin@cafeemerald.com",
+      "userRole": "owner",
+      "action": "order_status_updated",
+      "entity": "Order",
+      "entityId": "ord_1796633278197_cb420f99",
+      "details": {
+        "from": "new",
+        "to": "preparing",
+        "orderNumber": 1069
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:47:58.242Z"
+    },
+    {
+      "_id": "audit_1796633272883_vmaoc",
+      "userId": "razorpay_webhook",
+      "userEmail": "webhook@razorpay.com",
+      "userRole": "webhook",
+      "action": "refund_processed_webhook",
+      "entity": "Order",
+      "entityId": "ord_1796633272867_ec064e81",
+      "details": {
+        "refundId": "rfnd_hook_abc123",
+        "paymentId": "pay_webhook_refund_123",
+        "amount": 220,
+        "creditNoteNumber": "CE-CN/2026-27/000301",
+        "refundStatus": "full"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:47:52.883Z"
+    },
+    {
+      "_id": "audit_1796633272852_ipcd0",
+      "userId": "usr_owner_refund_1796633272650",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "ORDER_REFUNDED",
+      "entity": "Order",
+      "entityId": "ord_1796633272826_9d3d89fb",
+      "details": {
+        "refundId": "rfnd_cash_1796633272846",
+        "amount": 150,
+        "previouslyRefunded": 0,
+        "newRefundedTotal": 150,
+        "refundStatus": "full",
+        "creditNoteNumber": "CE-CN/2026-27/000300",
+        "reason": "Customer requested refund"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:47:52.852Z"
+    },
+    {
+      "_id": "audit_1796633272820_bqc7h",
+      "userId": "usr_owner_refund_1796633272650",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "ORDER_REFUNDED",
+      "entity": "Order",
+      "entityId": "ord_1796633272784_b888d83d",
+      "details": {
+        "refundId": "rfnd_mock_1796633272814_fpleh",
+        "amount": 150,
+        "previouslyRefunded": 100,
+        "newRefundedTotal": 250,
+        "refundStatus": "full",
+        "creditNoteNumber": "CE-CN/2026-27/000299",
+        "reason": "Remaining refund"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:47:52.820Z"
+    },
+    {
+      "_id": "audit_1796633272804_t1tey",
+      "userId": "usr_owner_refund_1796633272650",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "ORDER_REFUNDED",
+      "entity": "Order",
+      "entityId": "ord_1796633272784_b888d83d",
+      "details": {
+        "refundId": "rfnd_mock_1796633272797_s560z",
+        "amount": 100,
+        "previouslyRefunded": 0,
+        "newRefundedTotal": 100,
+        "refundStatus": "partial",
+        "creditNoteNumber": "CE-CN/2026-27/000298",
+        "reason": "Partial refund for delayed item"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:47:52.804Z"
+    },
+    {
+      "_id": "audit_1796633272771_9uwpr",
+      "userId": "usr_owner_refund_1796633272650",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "ORDER_REFUNDED",
+      "entity": "Order",
+      "entityId": "ord_1796633272748_cb8d9d28",
+      "details": {
+        "refundId": "rfnd_mock_1796633272763_ki4mm",
+        "amount": 350,
+        "previouslyRefunded": 0,
+        "newRefundedTotal": 350,
+        "refundStatus": "full",
+        "creditNoteNumber": "CE-CN/2026-27/000297",
+        "reason": "Customer requested full cancellation"
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:47:52.771Z"
+    },
+    {
+      "_id": "audit_1796632905523_3smr4",
+      "userId": "usr_owner_test_1796632905305",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "system",
+      "action": "ORDER_DELETED",
+      "entityId": "",
+      "details": {
+        "orderId": "ord_1796632905505_821194aa",
+        "orderNumber": 1062,
+        "isTest": false,
+        "total": 157.5
+      },
+      "ip": "",
+      "timestamp": "2026-12-07T08:41:45.523Z"
+    },
+    {
+      "_id": "audit_1796632905488_sdl1r",
+      "userId": "usr_staff_test_1796632905305",
+      "userEmail": "staff@cafeemerald.com",
+      "userRole": "staff",
+      "action": "item_availability_toggled",
+      "entity": "Item",
+      "entityId": "item_1796632905465",
+      "details": {
+        "isAvailable": false
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:45.488Z"
+    },
+    {
+      "_id": "audit_1796632905456_ng2kq",
+      "userId": "usr_owner_test_1796632905305",
+      "userEmail": "owner@cafeemerald.com",
+      "userRole": "owner",
+      "action": "settings_updated",
+      "entity": "Settings",
+      "entityId": "global_settings",
+      "details": {
+        "acceptingOrders": true,
+        "businessName": "Café Emerald Grand",
+        "gstin": "27ABCDE1234F1Z5",
+        "fssai": "11522000000000",
+        "address": "Heritage Lane, Pune",
+        "cgstRate": 2.5,
+        "sgstRate": 2.5,
+        "onlinePaymentEnabled": true,
+        "requirePaymentBeforeKds": false,
+        "maxOpenOrdersPerTable": 4
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:45.456Z"
+    },
+    {
+      "_id": "audit_1796632905389_bqqyg",
+      "userId": "usr_staff_test_1796632905305",
+      "userEmail": "staff@cafeemerald.com",
+      "userRole": "staff",
+      "action": "settings_updated",
+      "entity": "Settings",
+      "entityId": "global_settings",
+      "details": {
+        "acceptingOrders": false
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:45.389Z"
+    },
+    {
+      "_id": "audit_1796632900794_b8xaw",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900784_0646096b",
+      "details": {
+        "razorpayOrderId": "order_atomic_20_1796632900780",
+        "razorpayPaymentId": "pay_v_20_1796632900785",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.794Z"
+    },
+    {
+      "_id": "audit_1796632900771_fdlcy",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900760_0d65f9a9",
+      "details": {
+        "razorpayOrderId": "order_atomic_19_1796632900756",
+        "razorpayPaymentId": "pay_v_19_1796632900761",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.771Z"
+    },
+    {
+      "_id": "audit_1796632900746_62xy7",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900737_22361860",
+      "details": {
+        "razorpayOrderId": "order_atomic_18_1796632900734",
+        "razorpayPaymentId": "pay_v_18_1796632900737",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.746Z"
+    },
+    {
+      "_id": "audit_1796632900724_30hqi",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900713_d0829a7e",
+      "details": {
+        "razorpayOrderId": "order_atomic_17_1796632900710",
+        "razorpayPaymentId": "pay_v_17_1796632900714",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.724Z"
+    },
+    {
+      "_id": "audit_1796632900701_b5wfc",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900691_a0bb630c",
+      "details": {
+        "razorpayOrderId": "order_atomic_16_1796632900687",
+        "razorpayPaymentId": "pay_v_16_1796632900692",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.701Z"
+    },
+    {
+      "_id": "audit_1796632900678_x3c9n",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900668_869a38a0",
+      "details": {
+        "razorpayOrderId": "order_atomic_15_1796632900664",
+        "razorpayPaymentId": "pay_v_15_1796632900669",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.678Z"
+    },
+    {
+      "_id": "audit_1796632900654_yjsqv",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900643_3ad66484",
+      "details": {
+        "razorpayOrderId": "order_atomic_14_1796632900640",
+        "razorpayPaymentId": "pay_v_14_1796632900644",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.654Z"
+    },
+    {
+      "_id": "audit_1796632900630_b3cy5",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900622_4132e12f",
+      "details": {
+        "razorpayOrderId": "order_atomic_13_1796632900619",
+        "razorpayPaymentId": "pay_v_13_1796632900623",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.630Z"
+    },
+    {
+      "_id": "audit_1796632900608_dtkj2",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900599_3c3383cf",
+      "details": {
+        "razorpayOrderId": "order_atomic_12_1796632900595",
+        "razorpayPaymentId": "pay_v_12_1796632900599",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.608Z"
+    },
+    {
+      "_id": "audit_1796632900586_a2yei",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900576_6fcc9d09",
+      "details": {
+        "razorpayOrderId": "order_atomic_11_1796632900573",
+        "razorpayPaymentId": "pay_v_11_1796632900577",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.586Z"
+    },
+    {
+      "_id": "audit_1796632900563_m09a7",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900553_a959699b",
+      "details": {
+        "razorpayOrderId": "order_atomic_10_1796632900550",
+        "razorpayPaymentId": "pay_v_10_1796632900554",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.563Z"
+    },
+    {
+      "_id": "audit_1796632900539_8k7od",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900528_a67638c6",
+      "details": {
+        "razorpayOrderId": "order_atomic_9_1796632900524",
+        "razorpayPaymentId": "pay_v_9_1796632900529",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.539Z"
+    },
+    {
+      "_id": "audit_1796632900514_euusq",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900504_4f3472e8",
+      "details": {
+        "razorpayOrderId": "order_atomic_8_1796632900501",
+        "razorpayPaymentId": "pay_v_8_1796632900505",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.514Z"
+    },
+    {
+      "_id": "audit_1796632900490_uxrmp",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900479_557b0190",
+      "details": {
+        "razorpayOrderId": "order_atomic_7_1796632900475",
+        "razorpayPaymentId": "pay_v_7_1796632900479",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.490Z"
+    },
+    {
+      "_id": "audit_1796632900463_zst96",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900453_05bab3ea",
+      "details": {
+        "razorpayOrderId": "order_atomic_6_1796632900449",
+        "razorpayPaymentId": "pay_v_6_1796632900454",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.463Z"
+    },
+    {
+      "_id": "audit_1796632900439_rl30e",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900429_47f5fd09",
+      "details": {
+        "razorpayOrderId": "order_atomic_5_1796632900426",
+        "razorpayPaymentId": "pay_v_5_1796632900430",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.439Z"
+    },
+    {
+      "_id": "audit_1796632900417_99mn0",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900406_082b3a7e",
+      "details": {
+        "razorpayOrderId": "order_atomic_4_1796632900403",
+        "razorpayPaymentId": "pay_v_4_1796632900407",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.417Z"
+    },
+    {
+      "_id": "audit_1796632900366_hxd4j",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900354_0e09cd3c",
+      "details": {
+        "razorpayOrderId": "order_atomic_3_1796632900351",
+        "razorpayPaymentId": "pay_v_3_1796632900355",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.366Z"
+    },
+    {
+      "_id": "audit_1796632900341_kk1vt",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900326_c5203045",
+      "details": {
+        "razorpayOrderId": "order_atomic_2_1796632900323",
+        "razorpayPaymentId": "pay_v_2_1796632900327",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.341Z"
+    },
+    {
+      "_id": "audit_1796632900310_wn2jj",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632900293_2eb803d7",
+      "details": {
+        "razorpayOrderId": "order_atomic_1_1796632900289",
+        "razorpayPaymentId": "pay_v_1_1796632900294",
+        "amount": 189
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:40.310Z"
+    },
+    {
+      "_id": "audit_1796632895226_slpe9",
+      "userId": "razorpay_webhook",
+      "userEmail": "webhook@razorpay.com",
+      "userRole": "webhook",
+      "action": "order_paid_webhook",
+      "entity": "Order",
+      "entityId": "ord_1796632895217_c44e360c",
+      "details": {
+        "razorpayOrderId": "order_sim_webhook_1796632895213",
+        "razorpayPaymentId": "pay_sim_wh_1796632895213",
+        "amount": 105
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:35.226Z"
+    },
+    {
+      "_id": "audit_1796632895198_7vcfd",
+      "userId": "customer",
+      "userEmail": "customer@table",
+      "userRole": "customer",
+      "action": "order_paid_upi",
+      "entity": "Order",
+      "entityId": "ord_1796632895186_e4aefc81",
+      "details": {
+        "razorpayOrderId": "order_sim_inflight_1796632895182",
+        "razorpayPaymentId": "pay_sim_success_1796632895189",
+        "amount": 147
+      },
+      "ip": "127.0.0.1",
+      "timestamp": "2026-12-07T08:41:35.198Z"
+    },
+    {
+      "_id": "audit_1796632881632_dkf1r",
+      "userId": "usr_admin_1",
+      "userEmail": "admin@cafeemerald.com",
+      "userRole": "owner",
+      "action": "item_created",
+      "entity": "Item",
+      "entityId": "item_1796632881494",
+      "details": {
+        "name": "Artisanal Cinnamon Roll"
+      },
+      "ip": "",
+      "timestamp": "2026-12-07T08:41:21.632Z"
+    },
+    {
+      "_id": "audit_1796632740737_xaq0q",
+      "userId": "usr_admin_1",
+      "userEmail": "admin@cafeemerald.com",
+      "userRole": "owner",
+      "action": "item_created",
+      "entity": "Item",
+      "entityId": "item_1796632740516",
+      "details": {
+        "name": "Artisanal Cinnamon Roll"
+      },
+      "ip": "",
+      "timestamp": "2026-12-07T08:39:00.737Z"
+    },
     {
       "_id": "audit_1794774511500_gbx89",
       "userId": "usr_admin_1",
@@ -3177,6 +6404,169 @@
     }
   ],
   "invoiceSequences": {
-    "2026-27": 296
-  }
+    "2026-27": 296,
+    "2026-27_invoice": 395,
+    "2026-27_credit_note": 313
+  },
+  "idempotencyKeys": [
+    {
+      "key": "supertest_idemp_1796633278170",
+      "status": "completed",
+      "createdAt": "2026-12-07T08:47:58.184Z",
+      "orderId": "ord_1796633278197_cb420f99",
+      "order": {
+        "_id": "ord_1796633278197_cb420f99",
+        "orderToken": "4330e393dce4d302cf2a31b74d0d39ce",
+        "idempotencyKey": "supertest_idemp_1796633278170",
+        "orderNumber": 1069,
+        "table": 12,
+        "tableSig": "a3a209c3c5fd7c5109261636ba0ecbfe",
+        "items": [
+          {
+            "itemId": "item_cake_1",
+            "name": "Strawberry Chocolate Cake",
+            "category": "desserts",
+            "emoji": "🍰",
+            "price": 260,
+            "size": "",
+            "qty": 2,
+            "lineTotal": 520
+          }
+        ],
+        "subtotal": 520,
+        "tax": 26,
+        "cgst": 13,
+        "sgst": 13,
+        "total": 546,
+        "note": "Supertest barista note",
+        "paymentMethod": "counter",
+        "paymentStatus": "pending",
+        "razorpayOrderId": null,
+        "razorpayPaymentId": null,
+        "paidAt": null,
+        "status": "new",
+        "isTest": false,
+        "invoiceNumber": "CE/2026-27/000345",
+        "refundStatus": "none",
+        "refundedAmount": 0,
+        "creditNoteNumber": null,
+        "refunds": [],
+        "statusHistory": [
+          {
+            "status": "new",
+            "timestamp": "2026-12-07T08:47:58.197Z",
+            "note": "Order placed"
+          }
+        ],
+        "createdAt": "2026-12-07T08:47:58.197Z",
+        "updatedAt": "2026-12-07T08:47:58.197Z"
+      }
+    },
+    {
+      "key": "supertest_idemp_1796633855578",
+      "status": "completed",
+      "createdAt": "2026-12-07T08:57:35.598Z",
+      "orderId": "ord_1796633855622_defe5eae",
+      "order": {
+        "_id": "ord_1796633855622_defe5eae",
+        "orderToken": "5d99187456e3bad09051b99c2ec3604e",
+        "idempotencyKey": "supertest_idemp_1796633855578",
+        "orderNumber": 1080,
+        "table": 12,
+        "tableSig": "a3a209c3c5fd7c5109261636ba0ecbfe",
+        "items": [
+          {
+            "itemId": "item_cake_1",
+            "name": "Strawberry Chocolate Cake",
+            "category": "desserts",
+            "emoji": "🍰",
+            "price": 260,
+            "size": "",
+            "qty": 2,
+            "lineTotal": 520
+          }
+        ],
+        "subtotal": 520,
+        "tax": 26,
+        "cgst": 13,
+        "sgst": 13,
+        "total": 546,
+        "note": "Supertest barista note",
+        "paymentMethod": "counter",
+        "paymentStatus": "pending",
+        "razorpayOrderId": null,
+        "razorpayPaymentId": null,
+        "paidAt": null,
+        "status": "new",
+        "isTest": false,
+        "invoiceNumber": "CE/2026-27/000370",
+        "refundStatus": "none",
+        "refundedAmount": 0,
+        "creditNoteNumber": null,
+        "refunds": [],
+        "statusHistory": [
+          {
+            "status": "new",
+            "timestamp": "2026-12-07T08:57:35.622Z",
+            "note": "Order placed"
+          }
+        ],
+        "createdAt": "2026-12-07T08:57:35.622Z",
+        "updatedAt": "2026-12-07T08:57:35.622Z"
+      }
+    },
+    {
+      "key": "supertest_idemp_1796642008552",
+      "status": "completed",
+      "createdAt": "2026-12-07T11:13:28.563Z",
+      "orderId": "ord_1796642008578_cd35241f",
+      "order": {
+        "_id": "ord_1796642008578_cd35241f",
+        "orderToken": "ac623d7a1726c0ab201e6584c3bd3ba3",
+        "idempotencyKey": "supertest_idemp_1796642008552",
+        "orderNumber": 1090,
+        "table": 12,
+        "tableSig": "a3a209c3c5fd7c5109261636ba0ecbfe",
+        "items": [
+          {
+            "itemId": "item_cake_1",
+            "name": "Strawberry Chocolate Cake",
+            "category": "desserts",
+            "emoji": "🍰",
+            "price": 260,
+            "size": "",
+            "qty": 2,
+            "lineTotal": 520
+          }
+        ],
+        "subtotal": 520,
+        "tax": 26,
+        "cgst": 13,
+        "sgst": 13,
+        "total": 546,
+        "note": "Supertest barista note",
+        "paymentMethod": "counter",
+        "paymentStatus": "pending",
+        "razorpayOrderId": null,
+        "razorpayPaymentId": null,
+        "paidAt": null,
+        "status": "new",
+        "isTest": false,
+        "invoiceNumber": "CE/2026-27/000395",
+        "refundStatus": "none",
+        "refundedAmount": 0,
+        "creditNoteNumber": null,
+        "refunds": [],
+        "statusHistory": [
+          {
+            "status": "new",
+            "timestamp": "2026-12-07T11:13:28.578Z",
+            "note": "Order placed"
+          }
+        ],
+        "createdAt": "2026-12-07T11:13:28.578Z",
+        "updatedAt": "2026-12-07T11:13:28.578Z"
+      }
+    }
+  ]
 }

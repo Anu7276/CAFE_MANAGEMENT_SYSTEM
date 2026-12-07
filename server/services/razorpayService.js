@@ -1,9 +1,15 @@
 const crypto = require('crypto');
 
-let razorpayClient = null;
+const isProd = process.env.NODE_ENV === 'production';
 const keyId = process.env.RAZORPAY_KEY_ID || '';
 const keySecret = process.env.RAZORPAY_KEY_SECRET || '';
-const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || 'emerald_razorpay_webhook_default_secret';
+const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || '';
+
+if (isProd && (!keyId || !keySecret || !webhookSecret)) {
+  throw new Error('FATAL: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, and RAZORPAY_WEBHOOK_SECRET are mandatory in production.');
+}
+
+let razorpayClient = null;
 
 if (keyId && keySecret) {
   try {
@@ -12,16 +18,19 @@ if (keyId && keySecret) {
       key_id: keyId,
       key_secret: keySecret
     });
-    console.log('✓ Razorpay SDK initialized with live credentials');
+    console.log('✓ Razorpay SDK initialized');
   } catch (err) {
-    console.log('ℹ Razorpay running in mock simulation mode');
+    if (isProd) {
+      throw new Error(`FATAL: Failed to initialize Razorpay SDK in production: ${err.message}`);
+    }
+    console.log('ℹ Razorpay running in local dev simulation mode');
   }
 } else {
   console.log('ℹ Razorpay live keys not provided; running in local dev simulation mode');
 }
 
 /**
- * Create a Razorpay Order for UPI / Card checkout
+ * Create a Razorpay Order for UPI / Card / Netbanking / Wallet checkout
  */
 async function createRazorpayOrder({ amount, currency = 'INR', receipt, notes = {} }) {
   const amountInPaise = Math.round(Number(amount) * 100);
@@ -35,7 +44,10 @@ async function createRazorpayOrder({ amount, currency = 'INR', receipt, notes = 
     });
   }
 
-  // Safe developer sandbox simulation
+  if (isProd) {
+    throw new Error('Razorpay client is not initialized in production');
+  }
+
   return {
     id: 'order_sim_' + Date.now() + '_' + crypto.randomBytes(4).toString('hex'),
     entity: 'order',
@@ -60,42 +72,48 @@ function verifyPaymentSignature({ razorpayOrderId, razorpayPaymentId, razorpaySi
     return false;
   }
 
-  // In simulation mode without keys, allow simulation tokens
-  if (!keySecret && razorpayOrderId.startsWith('order_sim_')) {
+  if (!isProd && !keySecret && razorpayOrderId.startsWith('order_sim_')) {
     return true;
   }
 
+  const effectiveKeySecret = keySecret || (!isProd ? 'emerald_mock_secret' : '');
+  if (!effectiveKeySecret) {
+    return false;
+  }
+
   const generatedSignature = crypto
-    .createHmac('sha256', keySecret || 'emerald_mock_secret')
+    .createHmac('sha256', effectiveKeySecret)
     .update(`${razorpayOrderId}|${razorpayPaymentId}`)
     .digest('hex');
 
   try {
-    return crypto.timingSafeEqual(
-      Buffer.from(generatedSignature),
-      Buffer.from(razorpaySignature)
-    );
+    const a = Buffer.from(generatedSignature, 'utf8');
+    const b = Buffer.from(String(razorpaySignature), 'utf8');
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
   } catch {
     return false;
   }
 }
 
 /**
- * Verify webhook HMAC signature from Razorpay
+ * Verify webhook HMAC signature from Razorpay using rawBody
  */
 function verifyWebhookSignature(rawBody, signature) {
   if (!rawBody || !signature) return false;
+  const effectiveWebhookSecret = webhookSecret || (!isProd ? 'emerald_razorpay_webhook_default_secret' : '');
+  if (!effectiveWebhookSecret) return false;
 
   const expectedSignature = crypto
-    .createHmac('sha256', webhookSecret)
+    .createHmac('sha256', effectiveWebhookSecret)
     .update(rawBody)
     .digest('hex');
 
   try {
-    return crypto.timingSafeEqual(
-      Buffer.from(expectedSignature),
-      Buffer.from(signature)
-    );
+    const a = Buffer.from(expectedSignature, 'utf8');
+    const b = Buffer.from(String(signature), 'utf8');
+    if (a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
   } catch {
     return false;
   }
@@ -114,7 +132,10 @@ async function createRazorpayRefund({ paymentId, amount, notes = {} }) {
     });
   }
 
-  // Developer sandbox simulation
+  if (isProd) {
+    throw new Error('Razorpay client is not initialized in production');
+  }
+
   return {
     id: 'rfnd_sim_' + Date.now() + '_' + crypto.randomBytes(4).toString('hex'),
     entity: 'refund',
@@ -129,8 +150,26 @@ async function createRazorpayRefund({ paymentId, amount, notes = {} }) {
   };
 }
 
+async function fetchOrderPayments(razorpayOrderId) {
+  if (razorpayClient && razorpayClient.orders && typeof razorpayClient.orders.fetchPayments === 'function') {
+    return await razorpayClient.orders.fetchPayments(razorpayOrderId);
+  }
+  return { items: [] };
+}
+
+async function fetchRazorpayRefund(refundId) {
+  if (razorpayClient && razorpayClient.refunds && typeof razorpayClient.refunds.fetch === 'function') {
+    return await razorpayClient.refunds.fetch(refundId);
+  }
+  return null;
+}
+
 function setRazorpayClient(client) {
   razorpayClient = client;
+}
+
+function getRazorpayClient() {
+  return razorpayClient;
 }
 
 module.exports = {
@@ -138,5 +177,8 @@ module.exports = {
   verifyPaymentSignature,
   verifyWebhookSignature,
   createRazorpayRefund,
-  setRazorpayClient
+  fetchOrderPayments,
+  fetchRazorpayRefund,
+  setRazorpayClient,
+  getRazorpayClient
 };

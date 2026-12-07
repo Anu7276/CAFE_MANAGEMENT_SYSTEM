@@ -17,6 +17,14 @@ const DEFAULT_SETTINGS = {
   maxOpenOrdersPerTable: 3,
   requirePaymentBeforeKds: false,
   onlinePaymentEnabled: true,
+  managerRefundLimit: 500,
+  enabledPaymentMethods: {
+    upi: true,
+    card: true,
+    netbanking: true,
+    wallet: true,
+    counter: true
+  },
   updatedAt: new Date().toISOString()
 };
 
@@ -36,6 +44,14 @@ const settingsSchema = new mongoose.Schema({
   maxOpenOrdersPerTable: { type: Number, default: 3 },
   requirePaymentBeforeKds: { type: Boolean, default: false },
   onlinePaymentEnabled: { type: Boolean, default: true },
+  managerRefundLimit: { type: Number, default: 500 },
+  enabledPaymentMethods: {
+    upi: { type: Boolean, default: true },
+    card: { type: Boolean, default: true },
+    netbanking: { type: Boolean, default: true },
+    wallet: { type: Boolean, default: true },
+    counter: { type: Boolean, default: true }
+  },
   updatedBy: { type: String, default: 'admin' }
 }, {
   timestamps: true

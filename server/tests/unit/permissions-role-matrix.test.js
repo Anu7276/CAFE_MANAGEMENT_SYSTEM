@@ -194,7 +194,8 @@ async function runTests() {
       tax: 7.5,
       total: 157.5,
       status: 'served',
-      paymentStatus: 'paid'
+      paymentStatus: 'paid',
+      isTest: true
     });
 
     const resStaffDeleteOrder = await request(app)

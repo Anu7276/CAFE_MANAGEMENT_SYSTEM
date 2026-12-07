@@ -8,6 +8,7 @@ const RedisMock = require('ioredis-mock');
 const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const request = require('supertest');
+const { generateTableSig } = require('../../utils/tableToken');
 
 const Order = require('../../models/Order');
 const IdempotencyKey = require('../../models/IdempotencyKey');
@@ -152,7 +153,7 @@ async function runSuite() {
       const idempotencyKey = 'idem_cross_inst_' + Date.now() + '_' + Math.random().toString(36).slice(2);
       const orderPayload = {
         table: 5,
-        tableSig: 'dev_unsigned',
+        tableSig: generateTableSig(5),
         items: [{ itemId: String(testItem._id), qty: 2 }]
       };
 

@@ -24,9 +24,12 @@ const orderSchema = new mongoose.Schema({
   cgst: { type: Number, default: 0 },
   sgst: { type: Number, default: 0 },
   total: { type: Number, required: true },
+  discount: { type: Number, default: 0 },
+  couponCode: { type: String, default: null },
   note: { type: String, default: '' },
   paymentMethod: { type: String, default: 'counter' },
   paymentStatus: { type: String, default: 'pending' },
+  paymentFailureReason: { type: String, default: null },
   razorpayOrderId: { type: String, sparse: true, index: true, default: null },
   razorpayPaymentId: { type: String, default: null },
   paidAt: { type: String, default: null },
@@ -54,10 +57,13 @@ const orderSchema = new mongoose.Schema({
   _id: false
 });
 
-// Explicit unique indexes required by production specifications
+// Explicit unique & query indexes required by production specifications
 orderSchema.index({ orderToken: 1 }, { unique: true });
 orderSchema.index({ invoiceNumber: 1 }, { unique: true, sparse: true });
 orderSchema.index({ idempotencyKey: 1 }, { unique: true, sparse: true });
+orderSchema.index({ status: 1, createdAt: -1 });
+orderSchema.index({ table: 1, createdAt: -1 });
+orderSchema.index({ razorpayPaymentId: 1 }, { sparse: true });
 
 const OrderModel = mongoose.models.Order || mongoose.model('Order', orderSchema);
 
@@ -69,6 +75,10 @@ function isMongoConnected() {
 }
 
 class Order {
+  static isMongoConnected() {
+    return isMongoConnected();
+  }
+
   static get schema() {
     return orderSchema;
   }
@@ -153,6 +163,21 @@ class Order {
 
     const store = readStore();
     return (store.orders || []).find(o => o._id === id || String(o.orderNumber) === String(id) || o.orderToken === id) || null;
+  }
+
+  static async findByExactId(id) {
+    if (!id) return null;
+    if (isMongoConnected()) {
+      const doc = await OrderModel.findOne({ _id: id });
+      return doc ? (doc.toObject ? doc.toObject() : doc) : null;
+    }
+
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('FATAL: Order model cannot use dev store fallback in production. MongoDB connection is required.');
+    }
+
+    const store = readStore();
+    return (store.orders || []).find(o => o._id === id) || null;
   }
 
   static async findByToken(orderToken) {
