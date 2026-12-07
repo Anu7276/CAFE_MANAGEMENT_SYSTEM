@@ -1,8 +1,13 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useState, useRef } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
 import { Heart, ShoppingBag, Plus, Minus } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useI18n } from '../context/I18nContext';
+import { getOptimizedImageUrl } from '../utils/imageTransform';
+import { prefersReducedMotion } from '../hooks/useLenisGsap';
+
+gsap.registerPlugin(useGSAP);
 
 export default function DishCard({ item, onOpenDetail }) {
   const { addToCart } = useCart();
@@ -10,47 +15,74 @@ export default function DishCard({ item, onOpenDetail }) {
   const [qty, setQty] = useState(1);
   const [isLiked, setIsLiked] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+  const cardRef = useRef(null);
+  const addBtnRef = useRef(null);
 
-  const handleAdd = (e) => {
+  const { contextSafe } = useGSAP({ scope: cardRef });
+
+  const handleAdd = contextSafe((e) => {
     e.stopPropagation();
     addToCart(item, '', qty);
     setQty(1);
-  };
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 900);
+
+    if (!prefersReducedMotion() && addBtnRef.current) {
+      gsap.fromTo(
+        addBtnRef.current,
+        { scale: 0.92 },
+        { scale: 1, duration: 0.3, ease: 'back.out(2)' }
+      );
+    }
+  });
+
+  const optimizedSrc = getOptimizedImageUrl(item.image, 480);
 
   return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+    <article
+      ref={cardRef}
       onClick={() => onOpenDetail(item)}
-      className="relative w-full aspect-[1/1.44] min-h-[290px] max-h-[350px] rounded-[22px] overflow-hidden bg-[#06160f] border border-white/10 shadow-[0_10px_26px_rgba(0,0,0,0.4)] flex flex-col justify-between cursor-pointer group select-none"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpenDetail(item);
+        }
+      }}
+      tabIndex={0}
+      role="button"
+      aria-label={`${item.name}, ₹${item.price}`}
+      className="dish-card relative w-full aspect-[1/1.44] min-h-[290px] max-h-[360px] rounded-[22px] overflow-hidden bg-[#06160f] border border-white/10 shadow-[0_10px_26px_rgba(0,0,0,0.4)] flex flex-col justify-between cursor-pointer group select-none transition-transform duration-200 hover:-translate-y-1"
     >
-      {/* 1. Full-Bleed Food Image or Fallback */}
+      {/* Fallback Emoji Background */}
       <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-[#0e2a1e] via-[#091f16] to-[#04110b] flex flex-col items-center justify-center text-5xl select-none z-0">
-        <span>{item.emoji || '🍽️'}</span>
+        <span aria-hidden="true">{item.emoji || '🍽️'}</span>
       </div>
 
-      {!imgError && item.image && (
+      {!imgError && optimizedSrc && (
         <img
-          src={item.image}
-          alt=""
+          src={optimizedSrc}
+          alt={item.name}
           loading="lazy"
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           onError={() => setImgError(true)}
           className="absolute inset-0 w-full h-full object-cover object-[center_25%] transition-transform duration-500 group-hover:scale-105 z-0"
         />
       )}
 
-      {/* 2. Floating Top Header */}
+      {/* Floating Top Header */}
       <div className="relative z-10 flex items-center justify-between p-3">
         <div className="flex items-center gap-1.5">
           <div
             className={`w-5 h-5 rounded-[5px] bg-white/95 flex items-center justify-center border ${
-              item.isVeg ? 'border-emerald-600' : 'border-rose-600'
+              item.isVeg ? 'border-emerald-700' : 'border-rose-700'
             } shadow`}
+            title={item.isVeg ? 'Vegetarian' : 'Non-Vegetarian'}
           >
-            <span className={`w-2 h-2 rounded-full ${item.isVeg ? 'bg-emerald-600' : 'bg-rose-600'}`} />
+            <span className={`w-2 h-2 rounded-full ${item.isVeg ? 'bg-emerald-700' : 'bg-rose-700'}`} />
           </div>
           {item.sizes?.length > 0 && (
-            <span className="bg-black/50 backdrop-blur-md text-[#e5fbf1] text-[10px] font-bold px-2 py-0.5 rounded-full border border-white/20">
+            <span className="bg-black/65 backdrop-blur-md text-[#e5fbf1] text-[10px] font-bold px-2 py-0.5 rounded-full border border-white/20">
               Options
             </span>
           )}
@@ -58,89 +90,89 @@ export default function DishCard({ item, onOpenDetail }) {
 
         <div className="flex items-center gap-1.5">
           <button
+            type="button"
+            aria-label={isLiked ? `Remove ${item.name} from favorites` : `Save ${item.name} to favorites`}
             onClick={(e) => {
               e.stopPropagation();
               setIsLiked(!isLiked);
             }}
-            className={`w-[30px] h-[30px] rounded-full bg-black/45 backdrop-blur-md border border-white/25 flex items-center justify-center text-xs transition hover:scale-110 shadow ${
+            className={`w-11 h-11 rounded-full bg-black/50 backdrop-blur-md border border-white/25 flex items-center justify-center text-xs transition hover:scale-105 shadow ${
               isLiked ? 'text-coralRed border-coralRed/50' : 'text-white'
             }`}
           >
-            <Heart className={`w-3.5 h-3.5 ${isLiked ? 'fill-coralRed' : ''}`} />
+            <Heart className={`w-4 h-4 ${isLiked ? 'fill-coralRed' : ''}`} />
           </button>
           <button
+            type="button"
+            aria-label={`View details for ${item.name}`}
             onClick={(e) => {
               e.stopPropagation();
               onOpenDetail(item);
             }}
-            className="w-[30px] h-[30px] rounded-full bg-black/45 backdrop-blur-md border border-white/25 flex items-center justify-center text-white text-xs transition hover:scale-110 shadow"
+            className="w-11 h-11 rounded-full bg-black/50 backdrop-blur-md border border-white/25 flex items-center justify-center text-white text-xs transition hover:scale-105 shadow"
           >
-            <ShoppingBag className="w-3.5 h-3.5" />
+            <ShoppingBag className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* 3. Bottom Scrim (Zero Fog Smear, Crisp Lighting) */}
-      <div className="relative z-10 p-3 pt-6 rounded-b-[22px] bg-gradient-to-t from-[#030e09] via-[#030e09]/90 to-transparent">
-        {/* 3-Dot Carousel Indicator */}
-        <div className="flex items-center justify-center gap-1 mb-1">
-          <span className="w-1 h-1 rounded-full bg-white/40" />
-          <span className="w-2.5 h-1 rounded-full bg-white shadow-sm" />
-          <span className="w-1 h-1 rounded-full bg-white/40" />
-        </div>
-
-        {/* Title & Coral-Red Price */}
+      {/* Bottom Scrim */}
+      <div className="relative z-10 p-3 pt-6 rounded-b-[22px] bg-gradient-to-t from-[#030e09] via-[#030e09]/92 to-transparent">
         <div className="flex items-baseline justify-between gap-1.5 mb-0.5">
           <h3 className="text-[15px] font-bold text-white truncate group-hover:text-mintGreen transition">
             {item.name}
           </h3>
-          <span className="text-[15.5px] font-extrabold text-coralRed whitespace-nowrap">
+          <span className="text-[15.5px] font-extrabold text-[#ff7b87] whitespace-nowrap">
             ₹{item.price}
           </span>
         </div>
 
-        {/* 2-Line Appetizing Description */}
-        <p className="text-[11px] text-[#ebf8f0]/80 line-clamp-2 leading-tight mb-2.5 font-normal">
+        <p className="text-[11px] text-[#ebf8f0]/85 line-clamp-2 leading-tight mb-2.5 font-normal">
           {item.description}
         </p>
 
-        {/* Action Controls: Compact Dark Stepper + White Add to Cart Pill */}
+        {/* Action Controls: 44px accessible tap targets */}
         <div className="flex items-center justify-between gap-2">
           <div
             onClick={(e) => e.stopPropagation()}
-            className="h-[30px] px-1.5 bg-black/65 border border-white/20 rounded-full flex items-center gap-1.5"
+            className="h-11 px-1.5 bg-black/70 border border-white/20 rounded-full flex items-center gap-1"
           >
             <button
+              type="button"
+              aria-label={`Decrease quantity for ${item.name}`}
               onClick={() => setQty((q) => Math.max(1, q - 1))}
-              className="w-5 h-5 rounded-full flex items-center justify-center text-white text-xs hover:bg-white/20 active:scale-90"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-white hover:bg-white/20 active:scale-90"
             >
-              <Minus className="w-3 h-3" />
+              <Minus className="w-3.5 h-3.5" />
             </button>
-            <span className="text-white text-xs font-bold min-w-[14px] text-center">{qty}</span>
+            <span className="text-white text-xs font-bold min-w-[16px] text-center">{qty}</span>
             <button
-              onClick={() => setQty((q) => q + 1)}
-              className="w-5 h-5 rounded-full flex items-center justify-center text-white text-xs hover:bg-white/20 active:scale-90"
+              type="button"
+              aria-label={`Increase quantity for ${item.name}`}
+              onClick={() => setQty((q) => Math.min(20, q + 1))}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-white hover:bg-white/20 active:scale-90"
             >
-              <Plus className="w-3 h-3" />
+              <Plus className="w-3.5 h-3.5" />
             </button>
           </div>
 
           <button
+            ref={addBtnRef}
+            type="button"
+            disabled={!item.isAvailable}
             onClick={handleAdd}
-            disabled={item.isAvailable === false}
-            aria-label={`${item.isAvailable === false ? t('soldOut') : t('addToCart')} ${item.name}`}
-            className={`flex-1 h-[30px] px-2.5 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-md transition whitespace-nowrap ${
-              item.isAvailable === false
-                ? 'bg-red-500/20 text-coralRed border border-red-500/30 cursor-not-allowed'
-                : 'bg-white text-[#0c2f21] hover:bg-[#f0f7f3] hover:-translate-y-0.5 active:translate-y-0'
+            className={`flex-1 h-11 rounded-full font-extrabold text-xs px-3 transition active:scale-95 ${
+              item.isAvailable
+                ? justAdded
+                  ? 'bg-mintGreen text-[#071a12]'
+                  : 'bg-[#f6f8f5] text-[#071a12] hover:bg-mintGreen'
+                : 'bg-white/10 text-white/50 cursor-not-allowed'
             }`}
           >
-            <ShoppingBag className="w-3 h-3" />
-            <span>{item.isAvailable === false ? t('soldOut') : t('addToCart')}</span>
+            {item.isAvailable ? (justAdded ? '✓ Added' : t('addToCart')) : t('soldOut')}
           </button>
         </div>
       </div>
-    </motion.div>
+    </article>
   );
 }
-
