@@ -30,7 +30,8 @@ import {
   Wifi,
   WifiOff,
   RotateCcw,
-  FileText
+  FileText,
+  Coffee
 } from 'lucide-react';
 
 const TABS = [
@@ -471,12 +472,12 @@ export default function AdminDashboardPage() {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-[#06140e] flex items-center justify-center p-6 text-white">
-        <div className="w-full max-w-[420px] bg-[#0b241a] border border-white/10 rounded-3xl p-8 shadow-2xl">
+      <div className="min-h-screen bg-[#071a12] flex items-center justify-center p-4 text-white">
+          <div className="w-full max-w-[420px] bg-[#0b241a] border border-[#244638] rounded-[18px] px-7 py-7 shadow-2xl"></div>
           <div className="text-center mb-6">
-            <span className="text-4xl block mb-2">☕</span>
-            <h1 className="text-xl font-extrabold tracking-tight">Café Emerald Management</h1>
-            <p className="text-xs text-white/60 mt-1">Staff & Owner Portal · Authenticated Access</p>
+            <Coffee aria-hidden="true" className="mx-auto mb-2 h-9 w-9 text-[#d9e6df]" strokeWidth={1.7} />
+            <h1 className="text-[18px] font-extrabold tracking-[-0.02em]">Café Emerald Management</h1>
+            <p className="text-[11px] text-white/55 mt-1">Staff &amp; Owner Portal · Authenticated Access</p>
           </div>
 
           {loginError && (
@@ -487,35 +488,34 @@ export default function AdminDashboardPage() {
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="text-[11px] font-bold text-white/60 uppercase tracking-wider block mb-1">
+              <label className="text-[10px] font-bold text-white/55 uppercase tracking-[0.08em] block mb-1.5">
                 Staff Email
-              </label>
               <input
-                type="email"
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                required
-                className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-mintGreen"
-              />
+                    type="email"
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    required
+                    className="w-full h-[35px] bg-[#061710] border border-[#19392c] rounded-[10px] px-3 text-sm text-white focus:outline-none focus:border-[#38d39f] focus:ring-1 focus:ring-[#38d39f]/30 transition"
+/>
             </div>
 
             <div>
-              <label className="text-[11px] font-bold text-white/60 uppercase tracking-wider block mb-1">
+              <label className="text-[10px] font-bold text-white/55 uppercase tracking-[0.08em] block mb-1.5">
                 Password
               </label>
-              <input
-                type="password"
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                required
-                className="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-mintGreen"
-              />
+               <input
+  type="password"
+  value={loginPassword}
+  onChange={(e) => setLoginPassword(e.target.value)}
+  required
+  className="w-full h-[35px] bg-[#061710] border border-[#19392c] rounded-[10px] px-3 text-sm text-white focus:outline-none focus:border-[#38d39f] focus:ring-1 focus:ring-[#38d39f]/30 transition"
+/>
             </div>
 
             <button
               type="submit"
               disabled={loginLoading}
-              className="w-full h-11 rounded-full bg-mintGreen text-[#071a12] font-bold text-sm hover:bg-[#88e7bd] transition shadow-lg shadow-mintGreen/20 disabled:opacity-50 mt-2"
+              className="w-full h-[38px] rounded-full bg-[#38d39f] text-[#071a12] font-bold text-[12px] hover:bg-[#63e0b1] transition shadow-lg shadow-[#38d39f]/20 disabled:opacity-50 mt-2"
             >
               {loginLoading ? 'Signing in...' : 'Sign In to Portal'}
             </button>
@@ -527,7 +527,7 @@ export default function AdminDashboardPage() {
             </a>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 
