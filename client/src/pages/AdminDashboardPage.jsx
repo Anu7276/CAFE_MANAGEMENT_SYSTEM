@@ -472,8 +472,8 @@ export default function AdminDashboardPage() {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-[#071a12] flex items-center justify-center p-4 text-white">
-          <div className="w-full max-w-[420px] bg-[#0b241a] border border-[#244638] rounded-[18px] px-7 py-7 shadow-2xl"></div>
+      <main className="min-h-screen bg-[#071a12] flex items-center justify-center p-4 text-white">
+        <div className="w-full max-w-[420px] bg-[#0b241a] border border-[#244638] rounded-[18px] px-7 py-7 shadow-2xl">
           <div className="text-center mb-6">
             <Coffee aria-hidden="true" className="mx-auto mb-2 h-9 w-9 text-[#d9e6df]" strokeWidth={1.7} />
             <h1 className="text-[18px] font-extrabold tracking-[-0.02em]">Café Emerald Management</h1>
@@ -490,26 +490,27 @@ export default function AdminDashboardPage() {
             <div>
               <label className="text-[10px] font-bold text-white/55 uppercase tracking-[0.08em] block mb-1.5">
                 Staff Email
+              </label>
               <input
-                    type="email"
-                    value={loginEmail}
-                    onChange={(e) => setLoginEmail(e.target.value)}
-                    required
-                    className="w-full h-[35px] bg-[#061710] border border-[#19392c] rounded-[10px] px-3 text-sm text-white focus:outline-none focus:border-[#38d39f] focus:ring-1 focus:ring-[#38d39f]/30 transition"
-/>
+                type="email"
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                required
+                className="w-full h-[35px] bg-[#061710] border border-[#19392c] rounded-[10px] px-3 text-sm text-white focus:outline-none focus:border-[#38d39f] focus:ring-1 focus:ring-[#38d39f]/30 transition"
+              />
             </div>
 
             <div>
               <label className="text-[10px] font-bold text-white/55 uppercase tracking-[0.08em] block mb-1.5">
                 Password
               </label>
-               <input
-  type="password"
-  value={loginPassword}
-  onChange={(e) => setLoginPassword(e.target.value)}
-  required
-  className="w-full h-[35px] bg-[#061710] border border-[#19392c] rounded-[10px] px-3 text-sm text-white focus:outline-none focus:border-[#38d39f] focus:ring-1 focus:ring-[#38d39f]/30 transition"
-/>
+              <input
+                type="password"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                required
+                className="w-full h-[35px] bg-[#061710] border border-[#19392c] rounded-[10px] px-3 text-sm text-white focus:outline-none focus:border-[#38d39f] focus:ring-1 focus:ring-[#38d39f]/30 transition"
+              />
             </div>
 
             <button
