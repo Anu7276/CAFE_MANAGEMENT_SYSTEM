@@ -59,6 +59,7 @@ export default function AdminDashboardPage() {
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // Active view
   const [activeTab, setActiveTab] = useState('kds');
@@ -200,17 +201,26 @@ export default function AdminDashboardPage() {
   // API Call Handlers
   const handleLogin = async (e) => {
     e.preventDefault();
+    const email = loginEmail.trim();
+    if (!email || !loginPassword) {
+      setLoginError('Please enter your staff email and password.');
+      return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      setLoginError('Please enter a valid staff email address.');
+      return;
+    }
     setLoginLoading(true);
     setLoginError('');
     try {
-      const res = await api.post('/auth/login', { email: loginEmail, password: loginPassword });
+      const res = await api.post('/auth/login', { email, password: loginPassword });
       if (res.data.success) {
         localStorage.setItem('emerald_token', res.data.token);
         setCurrentUser(res.data.user);
         if (socket) socket.emit('auth:staff', res.data.token);
       }
     } catch (err) {
-      setLoginError(err.response?.data?.message || 'Login failed. Check credentials.');
+      setLoginError(err.response?.data?.message || 'Unable to sign in. Check your credentials and try again.');
     } finally {
       setLoginLoading(false);
     }
@@ -472,8 +482,8 @@ export default function AdminDashboardPage() {
 
   if (!currentUser) {
     return (
-      <main className="min-h-screen bg-[#071a12] flex items-center justify-center p-4 text-white">
-        <div className="w-full max-w-[420px] bg-[#0b241a] border border-[#244638] rounded-[18px] px-7 py-7 shadow-2xl">
+      <main className="min-h-screen bg-[#071a12] flex items-center justify-center px-4 py-8 sm:p-6 text-white">
+        <div className="w-full max-w-[420px] bg-[#0b241a] border border-[#244638] rounded-[18px] px-5 py-6 sm:px-8 sm:py-8 shadow-2xl">
           <div className="text-center mb-6">
             <Coffee aria-hidden="true" className="mx-auto mb-2 h-9 w-9 text-[#d9e6df]" strokeWidth={1.7} />
             <h1 className="text-[18px] font-extrabold tracking-[-0.02em]">Café Emerald Management</h1>
@@ -481,36 +491,53 @@ export default function AdminDashboardPage() {
           </div>
 
           {loginError && (
-            <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300">
+            <div role="alert" className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300">
               {loginError}
             </div>
           )}
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="text-[10px] font-bold text-white/55 uppercase tracking-[0.08em] block mb-1.5">
+              <label htmlFor="staff-email" className="text-[10px] font-bold text-white/55 uppercase tracking-[0.08em] block mb-1.5">
                 Staff Email
               </label>
               <input
                 type="email"
+                id="staff-email"
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
                 required
+                autoComplete="email"
                 className="w-full h-[35px] bg-[#061710] border border-[#19392c] rounded-[10px] px-3 text-sm text-white focus:outline-none focus:border-[#38d39f] focus:ring-1 focus:ring-[#38d39f]/30 transition"
               />
             </div>
 
             <div>
-              <label className="text-[10px] font-bold text-white/55 uppercase tracking-[0.08em] block mb-1.5">
+              <label
+                htmlFor="staff-password"
+                className="text-[10px] font-bold text-white/55 uppercase tracking-[0.08em] block mb-1.5"
+              >
                 Password
               </label>
-              <input
-                type="password"
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                required
-                className="w-full h-[35px] bg-[#061710] border border-[#19392c] rounded-[10px] px-3 text-sm text-white focus:outline-none focus:border-[#38d39f] focus:ring-1 focus:ring-[#38d39f]/30 transition"
-              />
+              <div className="relative">
+                <input
+                  id="staff-password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                  className="w-full h-[35px] bg-[#061710] border border-[#19392c] rounded-[10px] pl-3 pr-10 text-sm text-white focus:outline-none focus:border-[#38d39f] focus:ring-1 focus:ring-[#38d39f]/30 transition"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-white/45 hover:text-[#38d39f] transition"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
             <button
@@ -518,11 +545,28 @@ export default function AdminDashboardPage() {
               disabled={loginLoading}
               className="w-full h-[38px] rounded-full bg-[#38d39f] text-[#071a12] font-bold text-[12px] hover:bg-[#63e0b1] transition shadow-lg shadow-[#38d39f]/20 disabled:opacity-50 mt-2"
             >
-              {loginLoading ? 'Signing in...' : 'Sign In to Portal'}
+              {loginLoading ? (
+                <span className="inline-flex items-center justify-center gap-2">
+                  <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#071a12]/30 border-t-[#071a12]" />
+                  Signing in...
+                </span>
+              ) : (
+                'Sign In to Portal'
+              )}
             </button>
+
+            <div className="mt-3 text-right">
+              <button
+                type="button"
+                onClick={() => window.alert('Please contact your café owner or manager to reset your password.')}
+                className="text-[11px] text-[#38d39f]/80 hover:text-[#63e0b1] transition"
+              >
+                Forgot password?
+              </button>
+            </div>
           </form>
 
-          <div className="mt-6 text-center">
+          <div className="mt-5 text-center">
             <a href="/" className="text-xs text-white/40 hover:text-white transition">
               ← Return to Customer Ordering
             </a>

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Search, ShoppingBag, RotateCcw, QrCode, WifiOff, RefreshCw } from 'lucide-react';
+import { Search, ShoppingBag, RotateCcw, QrCode, WifiOff, RefreshCw, Coffee } from 'lucide-react';
 import api from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useI18n } from '../context/I18nContext';
@@ -216,11 +216,9 @@ export default function MenuPage() {
       <header className="sticky top-0 z-30 bg-[#071a12]/92 backdrop-blur-md border-b border-white/10 px-4 md:px-6 py-3">
         <div className="max-w-[1380px] mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="text-2xl" aria-hidden="true">
-              ☕
-            </span>
+            <Coffee className="h-7 w-7 shrink-0 text-[#d9e6df]" aria-hidden="true" strokeWidth={1.7} />
             <div className="border-l border-white/20 pl-3 min-w-0">
-              <h1 className="text-base md:text-lg font-extrabold tracking-tight truncate">{t('cafeTitle')}</h1>
+              <h1 className="text-sm md:text-lg font-extrabold tracking-tight leading-tight">{t('cafeTitle')}</h1>
               <span className="text-[11px] text-white/75 block -mt-0.5 truncate">
                 {t('table')} {table} · {t('tableOrdering')}
               </span>
@@ -406,7 +404,7 @@ export default function MenuPage() {
 
             {/* Loading Skeletons */}
             {menuLoading && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4" aria-busy="true" aria-label="Loading menu">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4" aria-busy="true" aria-label="Loading menu">
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                   <div
                     key={n}
@@ -448,7 +446,7 @@ export default function MenuPage() {
 
             {/* Menu Grid */}
             {!menuLoading && !menuError && (items || []).length > 0 && (
-              <div ref={gridRef} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+              <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {(items || []).map((item) => (
                   <DishCard key={item._id} item={item} onOpenDetail={setModalItem} />
                 ))}

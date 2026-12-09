@@ -52,10 +52,10 @@ export default function DishCard({ item, onOpenDetail }) {
       tabIndex={0}
       role="button"
       aria-label={`${item.name}, ₹${item.price}`}
-      className="dish-card relative w-full aspect-[1/1.44] min-h-[290px] max-h-[360px] rounded-[22px] overflow-hidden bg-[#06160f] border border-white/10 shadow-[0_10px_26px_rgba(0,0,0,0.4)] flex flex-col justify-between cursor-pointer group select-none transition-transform duration-200 hover:-translate-y-1"
+      className="dish-card relative w-full min-h-[158px] md:aspect-[1/1.44] md:min-h-[290px] md:max-h-[360px] rounded-[18px] md:rounded-[22px] overflow-hidden bg-[#06160f] border border-white/10 shadow-[0_10px_26px_rgba(0,0,0,0.4)] flex flex-col justify-between cursor-pointer group select-none transition-transform duration-200 hover:-translate-y-1"
     >
       {/* Fallback Emoji Background */}
-      <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-[#0e2a1e] via-[#091f16] to-[#04110b] flex flex-col items-center justify-center text-5xl select-none z-0">
+      <div className="absolute left-0 top-0 bottom-0 w-[38%] md:inset-0 md:w-full bg-gradient-to-br from-[#0e2a1e] via-[#091f16] to-[#04110b] flex flex-col items-center justify-center text-5xl select-none z-0">
         <span aria-hidden="true">{item.emoji || '🍽️'}</span>
       </div>
 
@@ -66,12 +66,12 @@ export default function DishCard({ item, onOpenDetail }) {
           loading="lazy"
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           onError={() => setImgError(true)}
-          className="absolute inset-0 w-full h-full object-cover object-[center_25%] transition-transform duration-500 group-hover:scale-105 z-0"
+          className="absolute left-0 top-0 bottom-0 w-[38%] h-full md:inset-0 md:w-full object-cover object-[center_25%] transition-transform duration-500 group-hover:scale-105 z-0"
         />
       )}
 
       {/* Floating Top Header */}
-      <div className="relative z-10 flex items-center justify-between p-3">
+      <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between p-2.5 md:p-3">
         <div className="flex items-center gap-1.5">
           <div
             className={`w-5 h-5 rounded-[5px] bg-white/95 flex items-center justify-center border ${
@@ -117,9 +117,9 @@ export default function DishCard({ item, onOpenDetail }) {
       </div>
 
       {/* Bottom Scrim */}
-      <div className="relative z-10 p-3 pt-6 rounded-b-[22px] bg-gradient-to-t from-[#030e09] via-[#030e09]/92 to-transparent">
+      <div className="relative z-10 ml-[38%] min-h-[158px] p-3 pt-10 bg-[#06160f] md:ml-0 md:min-h-0 md:pt-6 md:rounded-b-[22px] md:bg-gradient-to-t md:from-[#030e09] md:via-[#030e09]/92 md:to-transparent">
         <div className="flex items-baseline justify-between gap-1.5 mb-0.5">
-          <h3 className="text-[15px] font-bold text-white truncate group-hover:text-mintGreen transition">
+          <h3 className="text-[14px] md:text-[15px] font-bold text-white line-clamp-2 leading-tight group-hover:text-mintGreen transition">
             {item.name}
           </h3>
           <span className="text-[15.5px] font-extrabold text-[#ff7b87] whitespace-nowrap">
@@ -161,7 +161,7 @@ export default function DishCard({ item, onOpenDetail }) {
             type="button"
             disabled={!item.isAvailable}
             onClick={handleAdd}
-            className={`flex-1 h-11 rounded-full font-extrabold text-xs px-3 transition active:scale-95 ${
+            className={`flex-1 h-10 md:h-11 rounded-full font-extrabold text-xs px-3 whitespace-nowrap transition active:scale-95 ${
               item.isAvailable
                 ? justAdded
                   ? 'bg-mintGreen text-[#071a12]'
@@ -169,7 +169,7 @@ export default function DishCard({ item, onOpenDetail }) {
                 : 'bg-white/10 text-white/50 cursor-not-allowed'
             }`}
           >
-            {item.isAvailable ? (justAdded ? '✓ Added' : t('addToCart')) : t('soldOut')}
+            {item.isAvailable ? (justAdded ? '✓ Added' : 'Add') : t('soldOut')}
           </button>
         </div>
       </div>
