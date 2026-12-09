@@ -59,6 +59,7 @@ export default function AdminDashboardPage() {
   const [loginPassword, setLoginPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // Active view
   const [activeTab, setActiveTab] = useState('kds');
@@ -501,16 +502,31 @@ export default function AdminDashboardPage() {
             </div>
 
             <div>
-              <label className="text-[10px] font-bold text-white/55 uppercase tracking-[0.08em] block mb-1.5">
+              <label
+                htmlFor="staff-password"
+                className="text-[10px] font-bold text-white/55 uppercase tracking-[0.08em] block mb-1.5"
+              >
                 Password
               </label>
-              <input
-                type="password"
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                required
-                className="w-full h-[35px] bg-[#061710] border border-[#19392c] rounded-[10px] px-3 text-sm text-white focus:outline-none focus:border-[#38d39f] focus:ring-1 focus:ring-[#38d39f]/30 transition"
-              />
+              <div className="relative">
+                <input
+                  id="staff-password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                  className="w-full h-[35px] bg-[#061710] border border-[#19392c] rounded-[10px] pl-3 pr-10 text-sm text-white focus:outline-none focus:border-[#38d39f] focus:ring-1 focus:ring-[#38d39f]/30 transition"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-white/45 hover:text-[#38d39f] transition"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
             <button
