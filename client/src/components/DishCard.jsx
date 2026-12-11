@@ -117,7 +117,7 @@ export default function DishCard({ item, onOpenDetail }) {
       </div>
 
       {/* Bottom Scrim */}
-      <div className="relative z-10 ml-[38%] min-h-[158px] p-3 pt-10 bg-[#06160f] md:ml-0 md:min-h-0 md:pt-6 md:rounded-b-[22px] md:bg-gradient-to-t md:from-[#030e09] md:via-[#030e09]/92 md:to-transparent">
+      <div className="relative z-10 ml-[38%] min-h-[158px] p-3 pt-10 bg-[#06160f] flex flex-col md:ml-0 md:min-h-0 md:pt-6 md:rounded-b-[22px] md:bg-gradient-to-t md:from-[#030e09] md:via-[#030e09]/92 md:to-transparent">
         <div className="flex items-baseline justify-between gap-1.5 mb-0.5">
           <h3 className="text-[14px] md:text-[15px] font-bold text-white line-clamp-2 leading-tight group-hover:text-mintGreen transition">
             {item.name}
@@ -132,7 +132,7 @@ export default function DishCard({ item, onOpenDetail }) {
         </p>
 
         {/* Action Controls: 44px accessible tap targets */}
-        <div className="flex items-center justify-between gap-2">
+        <div className="mt-auto pt-3 flex items-center justify-between gap-2">
           <div
             onClick={(e) => e.stopPropagation()}
             className="h-11 px-1.5 bg-black/70 border border-white/20 rounded-full flex items-center gap-1"
