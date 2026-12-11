@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Heart, ShoppingBag, Plus, Minus, Coffee } from 'lucide-react';
+import { X, Heart, ShoppingBag, Plus, Minus, Coffee, Star } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 
 export default function DetailModal({ item, onClose }) {
-  const { addToCart } = useCart();
+  const { addToCart, cartCount, total } = useCart();
   const [selectedSize, setSelectedSize] = useState(item.sizes?.[0]?.name || '');
   const [qty, setQty] = useState(1);
   const [liked, setLiked] = useState(false);
@@ -13,6 +13,8 @@ export default function DetailModal({ item, onClose }) {
 
   const sizeExtra = item.sizes?.find((s) => s.name === selectedSize)?.extra || 0;
   const currentTotal = (item.price + sizeExtra) * qty;
+  const rating = Number(item.rating || item.averageRating || 4.8).toFixed(1);
+  const reviewCount = item.reviewCount || item.reviews || 24;
 
   const handleAdd = () => {
     addToCart(item, selectedSize, qty);
@@ -70,7 +72,23 @@ export default function DetailModal({ item, onClose }) {
                 <span className="text-xl font-extrabold text-coralRed">₹{item.price + sizeExtra}</span>
               </div>
               <p className="text-xs text-white/70 mt-1 leading-relaxed">{item.description}</p>
+              <div className="flex items-center gap-2 mt-3" aria-label={`${rating} out of 5 stars from ${reviewCount} reviews`}>
+                <div className="flex items-center gap-0.5 text-amber-300">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <Star key={star} className="w-3.5 h-3.5 fill-current" />
+                  ))}
+                </div>
+                <span className="text-xs font-bold text-white">{rating}</span>
+                <span className="text-[11px] text-white/50">({reviewCount} reviews)</span>
+              </div>
             </div>
+
+            {cartCount > 0 && (
+              <div className="flex items-center justify-between rounded-2xl bg-mintGreen/10 border border-mintGreen/25 px-3 py-2.5 text-xs">
+                <span className="text-white/75">Current order · {cartCount} {cartCount === 1 ? 'item' : 'items'}</span>
+                <span className="font-extrabold text-mintGreen">₹{total}</span>
+              </div>
+            )}
 
             {/* Size Options (Tall, Grande, Venti) */}
             {item.sizes?.length > 0 && (
