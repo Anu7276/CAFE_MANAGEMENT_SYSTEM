@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Search, ShoppingBag, RotateCcw, QrCode, WifiOff, RefreshCw, Coffee } from 'lucide-react';
+import { Search, ShoppingBag, RotateCcw, QrCode, WifiOff, RefreshCw, X } from 'lucide-react';
 import api from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useI18n } from '../context/I18nContext';
@@ -27,6 +27,9 @@ export default function MenuPage() {
   const [selectedCat, setSelectedCat] = useState('all');
   const [vegOnly, setVegOnly] = useState(false);
   const [search, setSearch] = useState('');
+  const [recentSearches, setRecentSearches] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('emerald_recent_searches') || '[]'); } catch { return []; }
+  });
   const [modalItem, setModalItem] = useState(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [menuLoading, setMenuLoading] = useState(true);
@@ -133,6 +136,15 @@ export default function MenuPage() {
     fetchMenu();
   }, [selectedCat, search, vegOnly]);
 
+  const handleSearchChange = (value) => {
+    setSearch(value);
+    if (value.trim()) {
+      const next = [value.trim(), ...recentSearches.filter((entry) => entry !== value.trim())].slice(0, 4);
+      setRecentSearches(next);
+      localStorage.setItem('emerald_recent_searches', JSON.stringify(next));
+    }
+  };
+
   // Listen for live menu updates from admin
   useEffect(() => {
     if (!socket) return;
@@ -216,7 +228,7 @@ export default function MenuPage() {
       <header className="sticky top-0 z-30 bg-[#071a12]/92 backdrop-blur-md border-b border-white/10 px-4 md:px-6 py-3">
         <div className="max-w-[1380px] mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
-            <Coffee className="h-7 w-7 shrink-0 text-[#d9e6df]" aria-hidden="true" strokeWidth={1.7} />
+            <img src="/cafe-emerald-wordmark.svg" alt="Café Emerald" className="h-9 w-auto max-w-[150px] object-contain shrink-0" />
             <div className="border-l border-white/20 pl-3 min-w-0">
               <h1 className="text-sm md:text-lg font-extrabold tracking-tight leading-tight">{t('cafeTitle')}</h1>
               <span className="text-[11px] text-white/75 block -mt-0.5 truncate">
@@ -280,15 +292,15 @@ export default function MenuPage() {
 
       {/* Cream Welcome Banner with Green Wave Divider */}
       <section ref={heroRef} className="relative bg-[#0d281e] border-b border-white/10 overflow-hidden">
-        <div className="max-w-[1380px] mx-auto px-4 md:px-8 pt-6 pb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div className="max-w-[1380px] mx-auto px-4 md:px-8 pt-4 pb-5 md:pt-6 md:pb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4">
           <div className="hero-stagger">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f6f8f5] text-[#071a12] text-[11px] font-extrabold uppercase tracking-wider mb-2">
               {t('table')} {table} · {t('tableOrdering')}
             </span>
-            <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight text-white">
+            <h2 className="text-xl md:text-4xl font-extrabold tracking-tight text-white">
               Smooth Out <span className="text-mintGreen italic font-serif">Your Everyday</span>
             </h2>
-            <p className="text-xs md:text-sm text-white/80 mt-1">{t('welcomeSubtitle')}</p>
+            <p className="text-[11px] md:text-sm text-white/80 mt-1">{t('welcomeSubtitle')}</p>
           </div>
 
           {lastOrderToken && !activeOrder && (
@@ -351,9 +363,14 @@ export default function MenuPage() {
                   aria-label={t('searchPlaceholder')}
                   placeholder={t('searchPlaceholder')}
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => handleSearchChange(e.target.value)}
                   className="bg-transparent text-xs text-white placeholder-white/50 focus:outline-none w-full"
                 />
+                {search && (
+                  <button type="button" onClick={() => setSearch('')} aria-label="Clear search" className="text-white/50 hover:text-white">
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
               </div>
 
               <button
@@ -369,8 +386,19 @@ export default function MenuPage() {
               </button>
             </div>
 
+            {recentSearches.length > 0 && !search && (
+              <div className="flex items-center gap-2 mb-4 overflow-x-auto" aria-label="Recent searches">
+                <span className="text-[10px] uppercase tracking-wider text-white/45 whitespace-nowrap">Recent</span>
+                {recentSearches.map((entry) => (
+                  <button key={entry} type="button" onClick={() => setSearch(entry)} className="px-3 min-h-[30px] rounded-full bg-white/5 border border-white/10 text-[11px] text-white/70 whitespace-nowrap">
+                    {entry}
+                  </button>
+                ))}
+              </div>
+            )}
+
             {/* Category Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-4" role="tablist" aria-label="Menu categories">
+            <div className="sticky top-[72px] z-20 -mx-4 px-4 py-2 bg-[#071a12]/95 backdrop-blur-md flex items-center gap-2 overflow-x-auto mb-4" role="tablist" aria-label="Menu categories">
               <button
                 type="button"
                 role="tab"
@@ -434,13 +462,21 @@ export default function MenuPage() {
             )}
 
             {/* Empty State */}
-            {!menuLoading && !menuError && items.length === 0 && (
+            {!menuLoading && !menuError && items.length === 0 && !search && (
               <div className="p-12 text-center rounded-3xl bg-[#0c241b] border border-white/10">
                 <span className="text-4xl block mb-3" aria-hidden="true">
                   🔍
                 </span>
                 <h3 className="text-base font-bold text-white mb-1">No items found</h3>
                 <p className="text-xs text-white/70 max-w-xs mx-auto">{t('noItemsFound')}</p>
+              </div>
+            )}
+
+            {!menuLoading && !menuError && search && items.length === 0 && (
+              <div className="p-10 text-center rounded-3xl bg-[#0c241b] border border-white/10">
+                <Search className="w-8 h-8 mx-auto mb-3 text-white/40" />
+                <h3 className="text-base font-bold text-white mb-1">No results for “{search}”</h3>
+                <button type="button" onClick={() => setSearch('')} className="text-xs text-mintGreen hover:underline">Clear search</button>
               </div>
             )}
 
@@ -540,6 +576,17 @@ export default function MenuPage() {
         onOrderPlaced={handleOrderPlaced}
         onInvalidQr={() => setInvalidQr(true)}
       />
+
+      {cartCount > 0 && !cartOpen && (
+        <button
+          type="button"
+          onClick={() => setCartOpen(true)}
+          className="lg:hidden fixed bottom-4 left-4 right-4 z-40 min-h-[54px] rounded-full bg-mintGreen text-[#071a12] px-5 flex items-center justify-between font-extrabold text-sm shadow-[0_12px_35px_rgba(56,211,159,0.3)]"
+        >
+          <span>{cartCount} {cartCount === 1 ? 'item' : 'items'} · ₹{total}</span>
+          <span>View cart →</span>
+        </button>
+      )}
     </div>
   );
 }
