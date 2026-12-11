@@ -118,6 +118,7 @@ export default function LiveTracker({ orderId, orderToken, initialOrder, onOrder
   }, [socket, token, orderId]);
 
   const currentStepIndex = steps.findIndex((s) => s.key === order?.status);
+  const estimatedMinutes = currentStepIndex < 0 ? 20 : Math.max(0, (steps.length - currentStepIndex - 1) * 8);
 
   useGSAP(
     () => {
@@ -235,6 +236,26 @@ export default function LiveTracker({ orderId, orderToken, initialOrder, onOrder
       {/* Live region for screen readers */}
       <div aria-live="polite" className="sr-only">
         Order #{order.orderNumber} status is now {order.status}. Payment status: {order.paymentStatus}.
+      </div>
+
+      <div className="mb-6 rounded-2xl bg-white/5 border border-white/10 p-4">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-bold text-white">Order progress</span>
+          <span className="text-[11px] text-mintGreen font-semibold">
+            {estimatedMinutes > 0 ? `Estimated ${estimatedMinutes} min` : 'Ready to serve'}
+          </span>
+        </div>
+        <div className="flex items-center gap-1" aria-label="Order progress steps">
+          {steps.map((step, idx) => (
+            <React.Fragment key={step.key}>
+              <div className={`h-2.5 w-2.5 rounded-full shrink-0 ${currentStepIndex >= idx ? 'bg-mintGreen' : 'bg-white/20'}`} />
+              {idx < steps.length - 1 && <div className={`h-1 flex-1 rounded-full ${currentStepIndex > idx ? 'bg-mintGreen' : 'bg-white/10'}`} />}
+            </React.Fragment>
+          ))}
+        </div>
+        <div className="flex justify-between mt-2 text-[9px] text-white/55">
+          {steps.map((step) => <span key={step.key}>{step.label}</span>)}
+        </div>
       </div>
 
       {errorMsg && (

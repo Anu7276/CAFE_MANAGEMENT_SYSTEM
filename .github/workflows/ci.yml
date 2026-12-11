@@ -10,6 +10,9 @@ jobs:
   test-and-build:
     name: Build, Lint & Test (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    env:
+      MONGOMS_DOWNLOAD_DIR: ${{ runner.temp }}/mongodb-binaries
+      MONGOMS_PREFER_GLOBAL_PATH: 'false'
     strategy:
       matrix:
         node-version: [ 20.x ]

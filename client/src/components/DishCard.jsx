@@ -52,7 +52,7 @@ export default function DishCard({ item, onOpenDetail }) {
       tabIndex={0}
       role="button"
       aria-label={`${item.name}, ₹${item.price}`}
-      className="dish-card relative w-full min-h-[158px] md:aspect-[1/1.44] md:min-h-[290px] md:max-h-[360px] rounded-[18px] md:rounded-[22px] overflow-hidden bg-[#06160f] border border-white/10 shadow-[0_10px_26px_rgba(0,0,0,0.4)] flex flex-col justify-between cursor-pointer group select-none transition-transform duration-200 hover:-translate-y-1"
+      className="dish-card relative w-full min-h-[158px] md:h-[280px] rounded-[18px] md:rounded-[22px] overflow-hidden bg-[#06160f] border border-white/10 shadow-[0_10px_26px_rgba(0,0,0,0.4)] flex flex-col justify-between cursor-pointer group select-none transition-transform duration-200 hover:-translate-y-1"
     >
       {/* Fallback Emoji Background */}
       <div className="absolute left-0 top-0 bottom-0 w-[38%] md:inset-0 md:w-full bg-gradient-to-br from-[#0e2a1e] via-[#091f16] to-[#04110b] flex flex-col items-center justify-center text-5xl select-none z-0">
@@ -117,22 +117,22 @@ export default function DishCard({ item, onOpenDetail }) {
       </div>
 
       {/* Bottom Scrim */}
-      <div className="relative z-10 ml-[38%] min-h-[158px] p-3 pt-10 bg-[#06160f] md:ml-0 md:min-h-0 md:pt-6 md:rounded-b-[22px] md:bg-gradient-to-t md:from-[#030e09] md:via-[#030e09]/92 md:to-transparent">
+      <div className="relative z-10 ml-[38%] min-h-[158px] p-3 pt-10 bg-transparent flex flex-col md:absolute md:inset-x-0 md:bottom-0 md:ml-0 md:min-h-0 md:pt-9 md:pb-14 md:rounded-b-[22px] md:bg-gradient-to-t md:from-black/80 md:via-black/35 md:to-transparent">
         <div className="flex items-baseline justify-between gap-1.5 mb-0.5">
-          <h3 className="text-[14px] md:text-[15px] font-bold text-white line-clamp-2 leading-tight group-hover:text-mintGreen transition">
+          <h3 className="text-[12px] md:text-[13px] font-bold text-white line-clamp-1 leading-tight group-hover:text-mintGreen transition">
             {item.name}
           </h3>
-          <span className="text-[15.5px] font-extrabold text-[#ff7b87] whitespace-nowrap">
+          <span className="text-[14px] font-extrabold text-[#ff7b87] whitespace-nowrap">
             ₹{item.price}
           </span>
         </div>
 
-        <p className="text-[11px] text-[#ebf8f0]/85 line-clamp-2 leading-tight mb-2.5 font-normal">
+        <p className="text-[10px] text-[#ebf8f0]/85 line-clamp-1 leading-tight mb-1 font-normal">
           {item.description}
         </p>
 
         {/* Action Controls: 44px accessible tap targets */}
-        <div className="flex items-center justify-between gap-2">
+        <div className="mt-auto pt-3 flex items-center justify-between gap-2 md:absolute md:left-3 md:right-3 md:bottom-3 md:z-20">
           <div
             onClick={(e) => e.stopPropagation()}
             className="h-11 px-1.5 bg-black/70 border border-white/20 rounded-full flex items-center gap-1"

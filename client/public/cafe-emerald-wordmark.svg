@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 72" role="img" aria-labelledby="title desc">
+  <title id="title">Café Emerald</title>
+  <desc id="desc">Café Emerald wordmark with a simple cup icon</desc>
+  <g fill="none" stroke="#38d39f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 24h34v13c0 10-8 18-17 18S17 47 17 37V24Z"/>
+    <path d="M51 29h7c7 0 10 10 3 14l-10 3M25 14c-3 4 4 5 1 10M38 14c-3 4 4 5 1 10M12 61h52"/>
+  </g>
+  <text x="80" y="39" fill="#f6f8f5" font-family="Arial, sans-serif" font-size="25" font-weight="700">CAFÉ EMERALD</text>
+  <text x="82" y="58" fill="#9cc5b4" font-family="Arial, sans-serif" font-size="9" letter-spacing="2">ARTISANAL COFFEE &amp; BAKERY</text>
+</svg>
