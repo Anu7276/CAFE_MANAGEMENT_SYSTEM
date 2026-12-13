@@ -70,6 +70,7 @@ export default function AdminDashboardPage() {
 
   // Menu Items state
   const [menuItems, setMenuItems] = useState([]);
+  const [menuView, setMenuView] = useState('cards');
   const [categories, setCategories] = useState([]);
   const [itemModalOpen, setItemModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
@@ -878,8 +879,23 @@ export default function AdminDashboardPage() {
                 <h2 className="text-xl font-extrabold tracking-tight">Menu Items Management</h2>
                 <p className="text-xs text-white/60">Create, edit, soft-delete, and toggle sold-out availability</p>
               </div>
-              <button
-                onClick={() => {
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setMenuView(menuView === 'cards' ? 'table' : 'cards')}
+                  className="px-3 py-2 rounded-full bg-white/10 text-white/80 text-xs font-bold hover:bg-white/15 transition"
+                >
+                  {menuView === 'cards' ? 'Table View' : 'Card View'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('kds')}
+                  className="px-3 py-2 rounded-full bg-white/10 text-white/80 text-xs font-bold hover:bg-white/15 transition"
+                >
+                  View Orders
+                </button>
+                <button
+                  onClick={() => {
                   setEditingItem(null);
                   setItemForm({
                     name: '',
@@ -895,11 +911,48 @@ export default function AdminDashboardPage() {
                   setItemModalOpen(true);
                 }}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-mintGreen text-[#071a12] text-xs font-bold hover:bg-[#88e7bd] transition shadow-md"
-              >
-                <Plus className="w-4 h-4" /> Add New Item
-              </button>
+                >
+                  <Plus className="w-4 h-4" /> Add New Item
+                </button>
+              </div>
             </div>
 
+            {menuView === 'cards' ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                {(menuItems || []).map((item) => (
+                  <article key={item._id} className="overflow-hidden rounded-3xl bg-[#0b241a] border border-white/10 shadow-xl">
+                    <div className="relative h-40 bg-[#06160f]">
+                      {item.image ? (
+                        <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-5xl">{item.emoji || '☕'}</div>
+                      )}
+                      <span className={`absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-bold ${item.isAvailable ? 'bg-emerald-400 text-[#071a12]' : 'bg-black/70 text-white/60'}`}>
+                        {item.isAvailable ? 'Available' : 'Sold Out'}
+                      </span>
+                    </div>
+                    <div className="p-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <h3 className="font-extrabold text-white text-base line-clamp-1">{item.name}</h3>
+                          <p className="text-[10px] uppercase tracking-wider text-mintGreen mt-1">{item.category}</p>
+                        </div>
+                        <span className="text-lg font-extrabold text-[#ff7b87] whitespace-nowrap">₹{item.price}</span>
+                      </div>
+                      <p className="text-xs text-white/60 line-clamp-2 mt-3 min-h-8">{item.description || 'Freshly prepared for your table.'}</p>
+                      <div className="flex gap-2 mt-4">
+                        <button type="button" onClick={() => toggleItemAvailability(item)} className="flex-1 min-h-9 rounded-full bg-white/10 text-white/80 text-[11px] font-bold hover:bg-white/15">
+                          {item.isAvailable ? 'Mark Sold Out' : 'Make Available'}
+                        </button>
+                        <button type="button" onClick={() => setActiveTab('kds')} className="px-3 min-h-9 rounded-full bg-mintGreen/15 text-mintGreen text-[11px] font-bold hover:bg-mintGreen/25">
+                          Orders
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
             <div className="bg-[#0b241a] rounded-3xl border border-white/10 overflow-hidden shadow-xl">
               <table className="w-full text-left text-xs">
                 <thead className="bg-white/5 border-b border-white/10 uppercase tracking-wider text-white/50 text-[10px]">
@@ -1005,6 +1058,7 @@ export default function AdminDashboardPage() {
                 </tbody>
               </table>
             </div>
+            )}
           </div>
         )}
 
