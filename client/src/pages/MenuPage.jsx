@@ -223,9 +223,9 @@ export default function MenuPage() {
   }
 
   return (
-    <div ref={pageRef} className="min-h-screen bg-[#071a12] text-white">
+    <div ref={pageRef} className="cafe-page min-h-screen text-white">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 bg-[#071a12]/92 backdrop-blur-md border-b border-white/10 px-4 md:px-6 py-3">
+      <header className="sticky top-0 z-30 bg-[#071a12]/80 backdrop-blur-xl border-b border-white/10 px-4 md:px-6 py-3">
         <div className="max-w-[1380px] mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-3 min-w-0">
             <img src="/cafe-emerald-wordmark.svg" alt="Café Emerald" className="h-9 w-auto max-w-[150px] object-contain shrink-0" />
@@ -291,16 +291,18 @@ export default function MenuPage() {
       </header>
 
       {/* Cream Welcome Banner with Green Wave Divider */}
-      <section ref={heroRef} className="relative bg-[#0d281e] border-b border-white/10 overflow-hidden">
-        <div className="max-w-[1380px] mx-auto px-4 md:px-8 pt-4 pb-5 md:pt-6 md:pb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4">
+      <section ref={heroRef} className="relative bg-gradient-to-br from-[#123526] via-[#0d281e] to-[#071a12] border-b border-white/10 overflow-hidden">
+        <div className="absolute -right-24 -top-28 h-72 w-72 rounded-full border border-mintGreen/10" />
+        <div className="absolute right-10 top-12 h-36 w-36 rounded-full border border-[#d7b477]/10" />
+        <div className="max-w-[1380px] mx-auto px-4 md:px-8 pt-7 pb-7 md:pt-12 md:pb-14 flex flex-col md:flex-row md:items-end md:justify-between gap-6 md:gap-4">
           <div className="hero-stagger">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f6f8f5] text-[#071a12] text-[11px] font-extrabold uppercase tracking-wider mb-2">
+            <span className="hero-stagger inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f6f8f5] text-[#071a12] text-[10px] font-extrabold uppercase cafe-eyebrow mb-4">
               {t('table')} {table} · {t('tableOrdering')}
             </span>
-            <h2 className="text-xl md:text-4xl font-extrabold tracking-tight text-white">
-              Smooth Out <span className="text-mintGreen italic font-serif">Your Everyday</span>
+            <h2 className="hero-stagger text-3xl md:text-6xl font-extrabold tracking-tight text-white leading-[.98] max-w-2xl">
+              Smooth out <span className="cafe-display text-mintGreen italic">your everyday</span>
             </h2>
-            <p className="text-[11px] md:text-sm text-white/80 mt-1">{t('welcomeSubtitle')}</p>
+            <p className="hero-stagger text-xs md:text-base text-white/65 mt-4 max-w-md">{t('welcomeSubtitle')}</p>
           </div>
 
           {lastOrderToken && !activeOrder && (
@@ -355,8 +357,8 @@ export default function MenuPage() {
           {/* Left Column: Menu Catalog */}
           <div>
             {/* Search & Veg Toggle */}
-            <div className="flex flex-wrap items-center gap-3 mb-5">
-              <div className="flex-1 min-w-[200px] flex items-center gap-2 bg-white/5 border border-white/15 rounded-full px-4 min-h-[44px]">
+            <div className="flex flex-wrap items-center gap-3 mb-6">
+              <div className="cafe-glass flex-1 min-w-[200px] flex items-center gap-2 rounded-full px-4 min-h-[50px]">
                 <Search className="w-4 h-4 text-white/60 shrink-0" />
                 <input
                   type="text"
@@ -398,7 +400,7 @@ export default function MenuPage() {
             )}
 
             {/* Category Pills */}
-            <div className="sticky top-[72px] z-20 -mx-4 px-4 py-2 bg-[#071a12]/95 backdrop-blur-md flex items-center gap-2 overflow-x-auto mb-4" role="tablist" aria-label="Menu categories">
+            <div className="sticky top-[72px] z-20 -mx-4 px-4 py-3 bg-[#071a12]/90 backdrop-blur-xl flex items-center gap-2 overflow-x-auto mb-5 border-y border-white/5" role="tablist" aria-label="Menu categories">
               <button
                 type="button"
                 role="tab"
@@ -523,7 +525,7 @@ export default function MenuPage() {
         </div>
 
         {/* Customer Legal & Trust Footer */}
-        <footer className="mt-16 border-t border-white/10 pt-8 pb-24 lg:pb-12 text-center text-xs text-white/60 space-y-4">
+        <footer className="cafe-glass cafe-footer mt-16 rounded-[28px] border-t border-white/10 pt-8 pb-24 lg:pb-12 text-center text-xs text-white/60 space-y-4">
           <div className="flex flex-wrap justify-center items-center gap-6 text-white/80 font-medium">
             <Link to="/privacy" className="hover:text-mintGreen transition">
               Privacy Policy
