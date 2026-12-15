@@ -525,7 +525,7 @@ export default function MenuPage() {
         </div>
 
         {/* Customer Legal & Trust Footer */}
-        <footer className="cafe-glass mt-16 rounded-[28px] border-t border-white/10 pt-8 pb-24 lg:pb-12 text-center text-xs text-white/60 space-y-4">
+        <footer className="cafe-glass cafe-footer mt-16 rounded-[28px] border-t border-white/10 pt-8 pb-24 lg:pb-12 text-center text-xs text-white/60 space-y-4">
           <div className="flex flex-wrap justify-center items-center gap-6 text-white/80 font-medium">
             <Link to="/privacy" className="hover:text-mintGreen transition">
               Privacy Policy
