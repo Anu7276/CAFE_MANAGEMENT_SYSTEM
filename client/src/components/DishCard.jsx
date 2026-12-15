@@ -52,10 +52,10 @@ export default function DishCard({ item, onOpenDetail }) {
       tabIndex={0}
       role="button"
       aria-label={`${item.name}, ₹${item.price}`}
-      className="dish-card relative w-full min-h-[158px] md:h-[280px] rounded-[18px] md:rounded-[22px] overflow-hidden bg-[#06160f] border border-white/10 shadow-[0_10px_26px_rgba(0,0,0,0.4)] flex flex-col justify-between cursor-pointer group select-none transition-transform duration-200 hover:-translate-y-1"
+      className="dish-card relative w-full min-h-[158px] md:h-[300px] rounded-[20px] md:rounded-[26px] overflow-hidden bg-[#06160f] border border-white/10 shadow-[0_16px_36px_rgba(0,0,0,0.35)] flex flex-col justify-between cursor-pointer group select-none transition-all duration-300 hover:-translate-y-1 hover:border-mintGreen/30 hover:shadow-[0_22px_45px_rgba(0,0,0,0.45)]"
     >
       {/* Fallback Emoji Background */}
-      <div className="absolute left-0 top-0 bottom-0 w-[38%] md:inset-0 md:w-full bg-gradient-to-br from-[#0e2a1e] via-[#091f16] to-[#04110b] flex flex-col items-center justify-center text-5xl select-none z-0">
+      <div className="absolute left-0 top-0 bottom-0 w-[38%] md:inset-0 md:w-full bg-gradient-to-br from-[#173b2b] via-[#091f16] to-[#04110b] flex flex-col items-center justify-center text-5xl select-none z-0">
         <span aria-hidden="true">{item.emoji || '🍽️'}</span>
       </div>
 
@@ -118,11 +118,11 @@ export default function DishCard({ item, onOpenDetail }) {
 
       {/* Bottom Scrim */}
       <div className="relative z-10 ml-[38%] min-h-[158px] p-3 pt-10 bg-transparent flex flex-col md:absolute md:inset-x-0 md:bottom-0 md:ml-0 md:min-h-0 md:pt-9 md:pb-14 md:rounded-b-[22px] md:bg-gradient-to-t md:from-black/80 md:via-black/35 md:to-transparent">
-        <div className="flex items-baseline justify-between gap-1.5 mb-0.5">
-          <h3 className="text-[12px] md:text-[13px] font-bold text-white line-clamp-1 leading-tight group-hover:text-mintGreen transition">
+        <div className="flex items-baseline justify-between gap-1.5 mb-1">
+          <h3 className="text-[13px] md:text-[15px] font-bold text-white line-clamp-1 leading-tight group-hover:text-mintGreen transition">
             {item.name}
           </h3>
-          <span className="text-[14px] font-extrabold text-[#ff7b87] whitespace-nowrap">
+          <span className="text-[15px] font-extrabold text-[#d7b477] whitespace-nowrap">
             ₹{item.price}
           </span>
         </div>
