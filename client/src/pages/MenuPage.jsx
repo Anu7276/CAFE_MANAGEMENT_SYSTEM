@@ -280,7 +280,7 @@ export default function MenuPage() {
               type="button"
               onClick={() => setCartOpen(true)}
               aria-label={`${t('viewCart')} (${cartCount})`}
-              className="flex items-center gap-2 bg-[#f6f8f5] text-[#071a12] px-4 min-h-[44px] rounded-full font-extrabold text-xs shadow-lg hover:bg-mintGreen transition active:scale-95"
+              className="flex items-center gap-2 bg-[#f6f8f5] text-[#071a12] px-4 min-h-[44px] rounded-full font-extrabold text-xs shadow-lg hover:bg-mintGreen hover:-translate-y-0.5 transition active:scale-95"
             >
               <ShoppingBag className="w-4 h-4" />
               <span className="hidden sm:inline">{t('viewCart')}</span>
