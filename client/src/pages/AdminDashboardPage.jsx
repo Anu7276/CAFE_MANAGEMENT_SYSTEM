@@ -721,6 +721,7 @@ export default function AdminDashboardPage() {
               <div>
                 <h2 className="text-xl font-extrabold tracking-tight">Kitchen Display System (KDS)</h2>
                 <p className="text-xs text-white/60">Live orders pipeline with instant status progression</p>
+                <p className="mt-1 text-[10px] text-mintGreen/70">New orders rise to the top automatically · amber cards need attention</p>
               </div>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={fetchOrders} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 text-white/60 hover:bg-white/10 hover:text-white text-[11px] font-bold transition" title="Refresh kitchen queue">
