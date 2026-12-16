@@ -67,6 +67,7 @@ export default function AdminDashboardPage() {
   // KDS Orders state
   const [orders, setOrders] = useState([]);
   const [orderFilter, setOrderFilter] = useState('all');
+  const [kdsNow, setKdsNow] = useState(() => Date.now());
 
   // Menu Items state
   const [menuItems, setMenuItems] = useState([]);
@@ -199,6 +200,12 @@ export default function AdminDashboardPage() {
     return () => clearInterval(interval);
   }, [isConnected, currentUser]);
 
+  useEffect(() => {
+    if (!currentUser || activeTab !== 'kds') return undefined;
+    const timer = setInterval(() => setKdsNow(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, [currentUser, activeTab]);
+
   // API Call Handlers
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -330,6 +337,20 @@ export default function AdminDashboardPage() {
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to update order status');
     }
+  };
+
+  const getOrderAge = (order) => Math.max(0, Math.floor((kdsNow - new Date(order.createdAt).getTime()) / 60000));
+  const getOrderPriority = (order) => {
+    const age = getOrderAge(order);
+    if (order.status === 'new' && age >= 10) return 'urgent';
+    if (order.status === 'preparing' && age >= 20) return 'urgent';
+    if (age >= 5) return 'attention';
+    return 'normal';
+  };
+  const getPrepEstimate = (order) => {
+    if (order.status === 'ready' || order.status === 'served') return 'Ready to serve';
+    const target = order.status === 'preparing' ? 15 : 20;
+    return `Est. ${Math.max(1, target - getOrderAge(order))} min`;
   };
 
   const handleMarkPaid = async (orderId, paymentMethod = 'cash') => {
@@ -700,9 +721,17 @@ export default function AdminDashboardPage() {
               <div>
                 <h2 className="text-xl font-extrabold tracking-tight">Kitchen Display System (KDS)</h2>
                 <p className="text-xs text-white/60">Live orders pipeline with instant status progression</p>
+                <p className="mt-1 text-[10px] text-mintGreen/70">New orders rise to the top automatically · amber cards need attention</p>
               </div>
               <div className="flex items-center gap-2">
-                {['all', 'new', 'preparing', 'ready', 'served'].map((st) => (
+                <button type="button" onClick={fetchOrders} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 text-white/60 hover:bg-white/10 hover:text-white text-[11px] font-bold transition" title="Refresh kitchen queue">
+                  <RotateCcw className="w-3 h-3" /> Refresh
+                </button>
+                <div className="hidden xl:flex items-center gap-3 mr-2 text-[11px] text-white/55">
+                  <span><strong className="text-amber-300">{orders.filter((o) => o.status === 'new').length}</strong> new</span>
+                  <span><strong className="text-blue-300">{orders.filter((o) => o.status === 'preparing').length}</strong> cooking</span>
+                </div>
+                {['all', 'priority', 'new', 'preparing', 'ready', 'served'].map((st) => (
                   <button
                     key={st}
                     onClick={() => setOrderFilter(st)}
@@ -712,7 +741,7 @@ export default function AdminDashboardPage() {
                         : 'bg-white/5 text-white/60 hover:bg-white/10'
                     }`}
                   >
-                    {st}
+                      {st}
                   </button>
                 ))}
               </div>
@@ -720,11 +749,18 @@ export default function AdminDashboardPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {orders
-                .filter((o) => (orderFilter === 'all' ? o.status !== 'served' && o.status !== 'rejected' : o.status === orderFilter))
+                .filter((o) => {
+                  if (orderFilter === 'priority') return ['urgent', 'attention'].includes(getOrderPriority(o));
+                  return orderFilter === 'all' ? o.status !== 'served' && o.status !== 'rejected' : o.status === orderFilter;
+                })
+                .sort((a, b) => {
+                  const rank = { urgent: 0, attention: 1, normal: 2 };
+                  return rank[getOrderPriority(a)] - rank[getOrderPriority(b)] || new Date(a.createdAt) - new Date(b.createdAt);
+                })
                 .map((order) => (
                   <div
                     key={order._id}
-                    className="bg-[#0b241a] rounded-2xl border border-white/10 p-4 flex flex-col justify-between shadow-lg"
+                    className={`bg-[#0b241a] rounded-2xl border p-4 flex flex-col justify-between shadow-lg ${getOrderPriority(order) === 'urgent' ? 'border-amber-400/70 shadow-amber-950/30' : getOrderPriority(order) === 'attention' ? 'border-blue-400/40' : 'border-white/10'}`}
                   >
                     <div>
                       <div className="flex items-center justify-between pb-2 border-b border-white/10 mb-2">
@@ -748,6 +784,13 @@ export default function AdminDashboardPage() {
                           </span>
                           <span className="text-xs font-bold text-mintGreen">₹{order.total}</span>
                         </div>
+                      </div>
+
+                      <div className="flex items-center justify-between mb-3 text-[10px]">
+                        <span className={`font-extrabold uppercase tracking-wide ${getOrderPriority(order) === 'urgent' ? 'text-amber-300' : getOrderPriority(order) === 'attention' ? 'text-blue-300' : 'text-white/45'}`}>
+                          {getOrderPriority(order) === 'urgent' ? 'Priority · waiting' : getOrderPriority(order) === 'attention' ? 'Watch this order' : 'In queue'}
+                        </span>
+                        <span className="inline-flex items-center gap-2 text-white/60"><span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {getOrderAge(order)} min</span><span className="text-mintGreen">{getPrepEstimate(order)}</span></span>
                       </div>
 
                       {/* Payment Status Pill */}
@@ -868,6 +911,13 @@ export default function AdminDashboardPage() {
                   </div>
                 ))}
             </div>
+            {orders.length === 0 && (
+              <div className="mt-4 rounded-2xl border border-dashed border-white/15 bg-white/[.03] px-6 py-12 text-center">
+                <UtensilsCrossed className="mx-auto mb-3 h-8 w-8 text-mintGreen/70" />
+                <h3 className="text-sm font-extrabold">Kitchen is clear</h3>
+                <p className="mt-1 text-xs text-white/50">New customer orders will appear here automatically.</p>
+              </div>
+            )}
           </div>
         )}
 

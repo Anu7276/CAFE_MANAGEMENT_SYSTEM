@@ -9,6 +9,7 @@ import UpdatePrompt from './components/UpdatePrompt';
 const MenuPage = lazy(() => import('./pages/MenuPage'));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
 const LegalPolicyPage = lazy(() => import('./pages/LegalPolicyPage'));
+const CafeLandingPage = lazy(() => import('./pages/CafeLandingPage'));
 
 function RouteSkeleton() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
             <BrowserRouter>
               <Suspense fallback={<RouteSkeleton />}>
                 <Routes>
+                  <Route path="/for-cafes" element={<CafeLandingPage />} />
                   <Route path="/" element={<MenuPage />} />
                   <Route path="/t/:tableNumber" element={<MenuPage />} />
                   <Route path="/admin" element={<AdminDashboardPage />} />
