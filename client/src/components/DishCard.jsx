@@ -70,6 +70,8 @@ export default function DishCard({ item, onOpenDetail }) {
         />
       )}
 
+      <div aria-hidden="true" className="absolute inset-0 z-[1] bg-[radial-gradient(circle_at_75%_18%,rgba(56,211,159,.18),transparent_24%),linear-gradient(180deg,transparent_42%,rgba(4,17,12,.78)_100%)] opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
+
       {/* Floating Top Header */}
       <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between p-2.5 md:p-3">
         <div className="flex items-center gap-1.5">
@@ -86,6 +88,9 @@ export default function DishCard({ item, onOpenDetail }) {
               Options
             </span>
           )}
+          <span className="hidden md:inline-flex items-center rounded-full bg-[#d7b477]/15 px-2 py-1 text-[9px] font-bold uppercase tracking-[.14em] text-[#f1d7a7]">
+            House favourite
+          </span>
         </div>
 
         <div className="flex items-center gap-1.5">

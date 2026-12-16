@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { Search, ShoppingBag, RotateCcw, QrCode, WifiOff, RefreshCw, X } from 'lucide-react';
+import { Search, ShoppingBag, RotateCcw, QrCode, WifiOff, RefreshCw, X, Sparkles, Clock3 } from 'lucide-react';
 import api from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useI18n } from '../context/I18nContext';
@@ -235,6 +235,10 @@ export default function MenuPage() {
                 {t('table')} {table} · {t('tableOrdering')}
               </span>
             </div>
+            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-mintGreen/25 bg-mintGreen/10 px-3 py-1.5 text-[10px] font-bold text-mintGreen">
+              <span className="h-1.5 w-1.5 rounded-full bg-mintGreen shadow-[0_0_10px_rgba(56,211,159,.8)]" />
+              Open now
+            </span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -296,13 +300,18 @@ export default function MenuPage() {
         <div className="absolute right-10 top-12 h-36 w-36 rounded-full border border-[#d7b477]/10" />
         <div className="max-w-[1380px] mx-auto px-4 md:px-8 pt-7 pb-7 md:pt-12 md:pb-14 flex flex-col md:flex-row md:items-end md:justify-between gap-6 md:gap-4">
           <div className="hero-stagger">
-            <span className="hero-stagger inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f6f8f5] text-[#071a12] text-[10px] font-extrabold uppercase cafe-eyebrow mb-4">
-              {t('table')} {table} · {t('tableOrdering')}
-            </span>
+            <div className="hero-stagger flex items-center gap-3 mb-5">
+              <span className="cafe-kicker">Café Emerald · Pune</span>
+              <span className="cafe-rule w-12" />
+            </div>
             <h2 className="hero-stagger text-3xl md:text-6xl font-extrabold tracking-tight text-white leading-[.98] max-w-2xl">
-              Smooth out <span className="cafe-display text-mintGreen italic">your everyday</span>
+              A slower sip for <span className="cafe-display text-mintGreen italic">better days.</span>
             </h2>
             <p className="hero-stagger text-xs md:text-base text-white/65 mt-4 max-w-md">{t('welcomeSubtitle')}</p>
+            <div className="hero-stagger flex flex-wrap items-center gap-4 mt-6 text-[11px] text-white/55">
+              <span className="inline-flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5 text-[#d7b477]" /> Small batch roasted</span>
+              <span className="inline-flex items-center gap-1.5"><Clock3 className="w-3.5 h-3.5 text-[#d7b477]" /> Served 8am — 10pm</span>
+            </div>
           </div>
 
           {lastOrderToken && !activeOrder && (
@@ -356,6 +365,15 @@ export default function MenuPage() {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_390px] gap-8 items-start">
           {/* Left Column: Menu Catalog */}
           <div>
+            <div className="flex items-end justify-between gap-4 mb-5">
+              <div>
+                <span className="cafe-kicker">The house selection</span>
+                <h3 className="cafe-display text-2xl md:text-3xl text-white mt-1">Made for the moment.</h3>
+              </div>
+              <span className="hidden sm:block text-[11px] text-white/45 text-right max-w-[170px] leading-relaxed">
+                Thoughtful plates, excellent coffee, no rush.
+              </span>
+            </div>
             {/* Search & Veg Toggle */}
             <div className="flex flex-wrap items-center gap-3 mb-6">
               <div className="cafe-glass flex-1 min-w-[200px] flex items-center gap-2 rounded-full px-4 min-h-[50px]">
