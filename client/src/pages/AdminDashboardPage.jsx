@@ -347,6 +347,11 @@ export default function AdminDashboardPage() {
     if (age >= 5) return 'attention';
     return 'normal';
   };
+  const getPrepEstimate = (order) => {
+    if (order.status === 'ready' || order.status === 'served') return 'Ready to serve';
+    const target = order.status === 'preparing' ? 15 : 20;
+    return `Est. ${Math.max(1, target - getOrderAge(order))} min`;
+  };
 
   const handleMarkPaid = async (orderId, paymentMethod = 'cash') => {
     try {
@@ -781,7 +786,7 @@ export default function AdminDashboardPage() {
                         <span className={`font-extrabold uppercase tracking-wide ${getOrderPriority(order) === 'urgent' ? 'text-amber-300' : getOrderPriority(order) === 'attention' ? 'text-blue-300' : 'text-white/45'}`}>
                           {getOrderPriority(order) === 'urgent' ? 'Priority · waiting' : getOrderPriority(order) === 'attention' ? 'Watch this order' : 'In queue'}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-white/60"><Clock className="w-3 h-3" /> {getOrderAge(order)} min</span>
+                        <span className="inline-flex items-center gap-2 text-white/60"><span className="inline-flex items-center gap-1"><Clock className="w-3 h-3" /> {getOrderAge(order)} min</span><span className="text-mintGreen">{getPrepEstimate(order)}</span></span>
                       </div>
 
                       {/* Payment Status Pill */}
