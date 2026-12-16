@@ -910,6 +910,13 @@ export default function AdminDashboardPage() {
                   </div>
                 ))}
             </div>
+            {orders.length === 0 && (
+              <div className="mt-4 rounded-2xl border border-dashed border-white/15 bg-white/[.03] px-6 py-12 text-center">
+                <UtensilsCrossed className="mx-auto mb-3 h-8 w-8 text-mintGreen/70" />
+                <h3 className="text-sm font-extrabold">Kitchen is clear</h3>
+                <p className="mt-1 text-xs text-white/50">New customer orders will appear here automatically.</p>
+              </div>
+            )}
           </div>
         )}
 
