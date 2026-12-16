@@ -723,6 +723,9 @@ export default function AdminDashboardPage() {
                 <p className="text-xs text-white/60">Live orders pipeline with instant status progression</p>
               </div>
               <div className="flex items-center gap-2">
+                <button type="button" onClick={fetchOrders} className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 text-white/60 hover:bg-white/10 hover:text-white text-[11px] font-bold transition" title="Refresh kitchen queue">
+                  <RotateCcw className="w-3 h-3" /> Refresh
+                </button>
                 <div className="hidden xl:flex items-center gap-3 mr-2 text-[11px] text-white/55">
                   <span><strong className="text-amber-300">{orders.filter((o) => o.status === 'new').length}</strong> new</span>
                   <span><strong className="text-blue-300">{orders.filter((o) => o.status === 'preparing').length}</strong> cooking</span>
