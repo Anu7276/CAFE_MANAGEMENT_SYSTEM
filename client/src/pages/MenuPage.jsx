@@ -235,6 +235,10 @@ export default function MenuPage() {
                 {t('table')} {table} · {t('tableOrdering')}
               </span>
             </div>
+            <span className="hidden md:inline-flex items-center gap-1.5 rounded-full border border-mintGreen/25 bg-mintGreen/10 px-3 py-1.5 text-[10px] font-bold text-mintGreen">
+              <span className="h-1.5 w-1.5 rounded-full bg-mintGreen shadow-[0_0_10px_rgba(56,211,159,.8)]" />
+              Open now
+            </span>
           </div>
 
           <div className="flex items-center gap-2">
