@@ -418,7 +418,7 @@ export default function MenuPage() {
             )}
 
             {/* Category Pills */}
-            <div className="sticky top-[72px] z-20 -mx-4 px-4 py-3 bg-[#071a12]/90 backdrop-blur-xl flex items-center gap-2 overflow-x-auto mb-5 border-y border-white/5" role="tablist" aria-label="Menu categories">
+            <div className="relative -mx-4 px-4 py-3 bg-[#071a12] flex items-center gap-2 overflow-x-auto mb-5 border-y border-white/10" role="tablist" aria-label="Menu categories">
               <button
                 type="button"
                 role="tab"
