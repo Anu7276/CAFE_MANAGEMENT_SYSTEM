@@ -223,7 +223,7 @@ export default function MenuPage() {
   }
 
   return (
-    <div ref={pageRef} className="cafe-page min-h-screen text-white">
+    <div ref={pageRef} className="cafe-page min-h-screen overflow-x-hidden text-white">
       {/* Top Navbar */}
       <header className="sticky top-0 z-30 bg-[#071a12]/80 backdrop-blur-xl border-b border-white/10 px-4 md:px-6 py-3">
         <div className="max-w-[1380px] mx-auto flex items-center justify-between gap-2">
